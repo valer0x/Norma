@@ -46,6 +46,14 @@ Database locale (richiede Docker):
 ```bash
 docker compose up -d
 docker compose exec db psql -U norma -v ON_ERROR_STOP=1 -f /smoke_test.sql
+
+# Carica data/ nel database (valida prima; tutto o niente; rilanciabile senza effetti)
+export DATABASE_URL="host=localhost user=norma password=norma dbname=norma"
+python scripts/sync_db.py --dry-run   # mostra cosa cambierebbe
+python scripts/sync_db.py             # applica
+
+# Test di integrazione contro il database
+NORMA_TEST_DSN="$DATABASE_URL" pytest tests/integration
 ```
 
 ## Licenza

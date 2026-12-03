@@ -110,6 +110,7 @@ CREATE TABLE sources (
     legal_ref    text,                       -- riferimento normativo testuale (D.M., D.Lgs., art. TUIR)
     url          text,
     published_on date,
+    notes        text,
     created_at   timestamptz NOT NULL DEFAULT now(),
     updated_at   timestamptz NOT NULL DEFAULT now()
 );
@@ -371,6 +372,7 @@ CREATE TABLE coupon_schedules (
     CONSTRAINT ex_coupon_periods_no_overlap
         EXCLUDE USING gist (isin WITH =, daterange(accrual_start, accrual_end, '[)') WITH &&)
         WHERE (flow_type = 'COUPON' AND status <> 'CANCELLED')
+        DEFERRABLE INITIALLY DEFERRED   -- la sync può correggere i periodi in qualsiasi ordine
 );
 -- Calendario cedole su un intervallo di date (tutti i titoli)
 CREATE INDEX ix_coupons_payment_date ON coupon_schedules (payment_date) INCLUDE (isin, flow_type);

@@ -622,14 +622,20 @@ CHECKS: tuple[Callable[[Dataset], Iterator[Issue]], ...] = (
 )
 
 
-def validate(data_dir: Path) -> list[Issue]:
+def load_and_validate(data_dir: Path) -> tuple[Dataset, list[Issue]]:
+    """Carica il dataset ed esegue tutti i controlli (usato anche da sync_db.py)."""
     issues: list[Issue] = []
     if not (data_dir / "_schemas").is_dir():
-        return [Issue(_display_path(data_dir), 1, "cartella _schemas mancante")]
+        missing = Issue(_display_path(data_dir), 1, "cartella _schemas mancante")
+        return Dataset({}), [missing]
     dataset = load_dataset(data_dir, issues)
     for check in CHECKS:
         issues.extend(check(dataset))
-    return sorted(set(issues))
+    return dataset, sorted(set(issues))
+
+
+def validate(data_dir: Path) -> list[Issue]:
+    return load_and_validate(data_dir)[1]
 
 
 # ---------------------------------------------------------------------------

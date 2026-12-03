@@ -23,7 +23,7 @@ jobs:
       - run: mypy
       - run: pytest -q
 
-  schema:
+  database:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -41,9 +41,37 @@ jobs:
       PGUSER: norma
       PGPASSWORD: norma
       PGDATABASE: norma
+      NORMA_TEST_DSN: host=localhost user=norma password=norma dbname=norma
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
       - name: Carica lo schema
         run: psql -v ON_ERROR_STOP=1 -f db/schema.sql
       - name: Smoke test (ISIN/LEI, vincoli SCD2, time-travel)
         run: psql -v ON_ERROR_STOP=1 -f db/smoke_test.sql
+      - name: Test di integrazione della sync
+        run: pytest -q tests/integration
+      - name: Sync del dataset reale
+        run: python scripts/sync_db.py
+      - name: Idempotenza (la seconda sync non deve cambiare nulla)
+        run: python scripts/sync_db.py --expect-no-changes
+      - name: Time-Travel sui dati reali
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE r numeric;
+          BEGIN
+            SELECT rate INTO r FROM tax_rules
+             WHERE tax_type = 'CAPITAL_INCOME' AND regime_code = 'STANDARD'
+               AND validity @> DATE '2013-06-30';
+            ASSERT r = 0.20, format('2013: atteso 0.20, ottenuto %s', r);
+            SELECT rate INTO r FROM tax_rules
+             WHERE tax_type = 'CAPITAL_INCOME' AND regime_code = 'STANDARD'
+               AND validity @> DATE '2020-01-01';
+            ASSERT r = 0.26, format('2020: atteso 0.26, ottenuto %s', r);
+          END $$;
+          SQL
