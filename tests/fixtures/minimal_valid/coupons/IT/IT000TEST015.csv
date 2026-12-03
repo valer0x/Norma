@@ -1,0 +1,6 @@
+flow_type,accrual_start,accrual_end,payment_date,record_date,annual_rate,gross_amount_per_100,index_ratio,status,fixed_on,source_id
+COUPON,2024-03-01,2024-09-01,2024-09-01,,0.03,1.5,,PAID,,TEST_SOURCE
+COUPON,2024-09-01,2025-03-01,2025-03-01,,0.03,1.5,,PAID,,TEST_SOURCE
+COUPON,2025-03-01,2025-09-01,2025-09-01,,0.03,1.5,,PAID,,TEST_SOURCE
+COUPON,2025-09-01,2026-03-01,2026-03-01,,0.03,1.5,,FIXED,,TEST_SOURCE
+PRINCIPAL,,,2026-03-01,,,100,,FIXED,,TEST_SOURCE

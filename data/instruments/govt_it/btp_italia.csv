@@ -1,0 +1,3 @@
+isin,name,instrument_class,product_line,issuer_code,currency,status,issue_date,maturity_date,is_perpetual,coupon_type,coupon_frequency,day_count,min_denomination,floating_series,floating_spread,inflation_series,fund_domicile,source_id
+IT0005648248,BTP Italia 04/06/2032 (retail),BOND,BTP_ITALIA,IT_REPUBBLICA,EUR,ACTIVE,2025-06-04,2032-06-04,false,INFLATION_LINKED,2,,,,,FOI_EX_TOBACCO,,MEF_BTP_ITALIA_20_2032
+IT0005648255,BTP Italia 04/06/2032 (istituzionali),BOND,BTP_ITALIA,IT_REPUBBLICA,EUR,ACTIVE,2025-06-04,2032-06-04,false,INFLATION_LINKED,2,,,,,FOI_EX_TOBACCO,,MEF_BTP_ITALIA_20_2032

@@ -1,0 +1,4 @@
+flow_type,accrual_start,accrual_end,payment_date,record_date,annual_rate,gross_amount_per_100,index_ratio,status,fixed_on,source_id
+COUPON,2025-04-15,2025-10-15,2025-10-15,,0.03294,1.674,,PAID,,MEF_ASTA_CCTEU_2025_05_29
+COUPON,2025-10-15,2026-04-15,2026-04-15,,,1.594,,PAID,,MEF_CEDOLE_CCTEU_2026_03_31
+COUPON,2026-04-15,2026-10-15,2026-10-15,,,1.773,,PAID,,MEF_CEDOLE_CCTEU_2026_09_30

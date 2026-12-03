@@ -1,0 +1,2 @@
+isin,name,instrument_class,product_line,issuer_code,currency,status,issue_date,maturity_date,is_perpetual,coupon_type,coupon_frequency,day_count,min_denomination,floating_series,floating_spread,inflation_series,fund_domicile,source_id
+IT0005674335,BOT 12 mesi 14/10/2026,BOND,BOT,IT_REPUBBLICA,EUR,MATURED,2025-10-14,2026-10-14,false,ZERO,0,,,,,,,MEF_ASTA_BOT12_2025_10_10

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Serie di riferimento",
+  "description": "Riga di data/reference/reference_series.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "series_code",
+    "name",
+    "publisher",
+    "frequency",
+    "unit"
+  ],
+  "properties": {
+    "series_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,40}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frequency": {
+      "enum": [
+        "DAILY",
+        "MONTHLY"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "INDEX",
+        "RATE"
+      ]
+    },
+    "base_period": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9_]{2,60}$"
+    }
+  }
+}

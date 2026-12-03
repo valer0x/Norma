@@ -1,0 +1,18 @@
+- tax_type: CAPITAL_INCOME
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.20"
+  valid_from: 2012-01-01
+  valid_to: 2014-07-01
+  description: Aliquota di test
+  legal_ref: Norma di test
+  source_id: TEST_SOURCE
+- tax_type: CAPITAL_INCOME
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.26"
+  valid_from: 2014-07-01
+  valid_to: null
+  description: Aliquota di test
+  legal_ref: Norma di test
+  source_id: TEST_SOURCE

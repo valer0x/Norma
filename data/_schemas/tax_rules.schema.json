@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Regola fiscale",
+  "description": "Voce di data/fiscal/tax_rules.yaml (SCD2, [valid_from, valid_to)). Aliquote come stringhe decimali, frazione: \"0.125\" = 12,5%",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tax_type",
+    "regime_code",
+    "taxpayer_type",
+    "rate",
+    "valid_from",
+    "valid_to",
+    "description",
+    "legal_ref",
+    "source_id"
+  ],
+  "properties": {
+    "tax_type": {
+      "enum": [
+        "CAPITAL_INCOME",
+        "CAPITAL_GAIN",
+        "STAMP_DUTY",
+        "IVAFE"
+      ]
+    },
+    "regime_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,40}$"
+    },
+    "taxpayer_type": {
+      "enum": [
+        "ANY",
+        "NATURAL_PERSON",
+        "LEGAL_ENTITY"
+      ]
+    },
+    "rate": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "min_amount": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "max_amount": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "valid_from": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legal_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,60}$"
+    }
+  }
+}

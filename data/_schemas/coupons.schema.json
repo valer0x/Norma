@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flusso cedolare",
+  "description": "Riga di data/coupons/<paese>/<ISIN>.csv; importi per 100 nominali",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "flow_type",
+    "accrual_start",
+    "accrual_end",
+    "payment_date",
+    "record_date",
+    "annual_rate",
+    "gross_amount_per_100",
+    "index_ratio",
+    "status",
+    "fixed_on",
+    "source_id"
+  ],
+  "properties": {
+    "flow_type": {
+      "enum": [
+        "COUPON",
+        "PRINCIPAL",
+        "INFLATION_REVALUATION",
+        "LOYALTY_PREMIUM"
+      ]
+    },
+    "accrual_start": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "accrual_end": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "payment_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "record_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "annual_rate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "gross_amount_per_100": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "index_ratio": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "status": {
+      "enum": [
+        "PROJECTED",
+        "FIXED",
+        "PAID",
+        "CANCELLED"
+      ]
+    },
+    "fixed_on": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9_]{2,60}$"
+    }
+  }
+}

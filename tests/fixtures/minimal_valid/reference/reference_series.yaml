@@ -1,0 +1,6 @@
+- series_code: EURIBOR_6M
+  name: Euribor 6 mesi
+  publisher: EMMI
+  frequency: DAILY
+  unit: RATE
+  source_id: TEST_SOURCE

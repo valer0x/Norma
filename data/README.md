@@ -1,0 +1,25 @@
+# Dataset
+
+Ogni valore è verificato sulla fonte indicata in `source_id` (vedi `sources.yaml`).
+Formati e regole: `_schemas/` e `scripts/validate_data.py`.
+
+## Note sui contenuti
+
+- I nomi degli strumenti sono descrittivi, non la denominazione ufficiale del decreto di emissione.
+- Gli importi cedolari regolari dei BTP a tasso fisso sono calcolati come tasso annuo / 2;
+  la prima cedola (spesso corta) è quella pubblicata dal MEF.
+- Le date di pagamento sono quelle nominali del calendario: se cadono in un giorno festivo,
+  il pagamento effettivo slitta al primo giorno lavorativo successivo.
+
+## Lacune note (da colmare solo con fonti verificate)
+
+- **White List** (`fiscal/countries_whitelist.csv`, ancora vuota): il D.M. 23/3/2017 ha sostituito
+  per intero l'elenco del D.M. 4/9/1996, ma per ricostruire lo storico servono le date di primo
+  inserimento di ciascuno Stato, che ancora mancano. Inserire uno Stato solo dal 2017 farebbe
+  risultare, con le query Time-Travel, che prima non fosse in lista.
+- **BTP Italia**: cedole dipendenti dall'inflazione FOI, i cui importi non sono ancora caricati;
+  manca il premio finale dell'1% della tranche retail.
+- **CCTeu IT0005652828**: cedola in corso (15/10/2026 - 15/04/2027) non ancora caricata.
+- **Prezzi di emissione** ai fini fiscali (scarto di emissione): disponibili nelle fonti MEF, da
+  caricare quando esisterà il dataset `instrument_fiscal_attributes`.
+- Vedi anche l'intestazione di `fiscal/tax_rules.yaml` per le regole non ancora coperte.

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paese",
+  "description": "Riga di data/reference/countries.csv (ISO 3166-1 alpha-2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "country_code",
+    "name_it",
+    "name_en"
+  ],
+  "properties": {
+    "country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "name_it": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name_en": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

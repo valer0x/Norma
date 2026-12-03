@@ -1,0 +1,3 @@
+isin,name,instrument_class,product_line,issuer_code,currency,status,issue_date,maturity_date,is_perpetual,coupon_type,coupon_frequency,day_count,min_denomination,floating_series,floating_spread,inflation_series,fund_domicile,source_id
+IT000TEST015,BTP TEST 3% 2026,BOND,BTP,TEST_SOVEREIGN,EUR,ACTIVE,2024-03-01,2026-03-01,false,FIXED,2,ACT/ACT_ICMA,1000,,,,,TEST_SOURCE
+IT000TEST023,CCTEU TEST 2030,BOND,CCTEU,TEST_SOVEREIGN,EUR,ACTIVE,2024-04-15,2030-04-15,false,FLOATING,2,ACT/360,1000,EURIBOR_6M,0.0080,,,TEST_SOURCE

@@ -1,0 +1,23 @@
+# Solo per sviluppo locale: credenziali non adatte alla produzione.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: norma
+      POSTGRES_USER: norma
+      POSTGRES_PASSWORD: norma
+    ports:
+      - "5432:5432"
+    volumes:
+      # Eseguito solo al primo avvio (volume vuoto). Per ricaricarlo: docker compose down -v
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/smoke_test.sql:/smoke_test.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U norma -d norma"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

@@ -1,0 +1,14 @@
+# Serie usate dall'indicizzazione dei titoli. Le osservazioni arriveranno dai fetcher.
+- series_code: EURIBOR_6M
+  name: Euribor 6 mesi
+  publisher: EMMI
+  frequency: DAILY
+  unit: RATE
+  source_id: MEF_CCTEU_SCHEDA
+
+- series_code: FOI_EX_TOBACCO
+  name: Indice ISTAT dei prezzi al consumo per le famiglie di operai e impiegati, al netto dei tabacchi
+  publisher: ISTAT
+  frequency: MONTHLY
+  unit: INDEX
+  source_id: MEF_BTP_ITALIA_20_2032

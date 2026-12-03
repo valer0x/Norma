@@ -1,0 +1,2 @@
+isin,name,instrument_class,product_line,issuer_code,currency,status,issue_date,maturity_date,is_perpetual,coupon_type,coupon_frequency,day_count,min_denomination,floating_series,floating_spread,inflation_series,fund_domicile,source_id
+IT0005671273,BTP 2.85% 01/02/2031,BOND,BTP,IT_REPUBBLICA,EUR,ACTIVE,2025-10-01,2031-02-01,false,FIXED,2,ACT/ACT_ICMA,,,,,,MEF_ASTA_BTP5_2025_09_26

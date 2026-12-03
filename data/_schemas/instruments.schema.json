@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Strumento",
+  "description": "Riga di data/instruments/**/*.csv",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "isin",
+    "name",
+    "instrument_class",
+    "product_line",
+    "issuer_code",
+    "currency",
+    "status",
+    "issue_date",
+    "maturity_date",
+    "is_perpetual",
+    "coupon_type",
+    "coupon_frequency",
+    "day_count",
+    "min_denomination",
+    "floating_series",
+    "floating_spread",
+    "inflation_series",
+    "fund_domicile",
+    "source_id"
+  ],
+  "properties": {
+    "isin": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument_class": {
+      "enum": [
+        "BOND",
+        "ETF",
+        "ETC",
+        "ETN"
+      ]
+    },
+    "product_line": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9_]{2,30}$"
+    },
+    "issuer_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,40}$"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "status": {
+      "enum": [
+        "ACTIVE",
+        "MATURED",
+        "REDEEMED_EARLY",
+        "DELISTED"
+      ]
+    },
+    "issue_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "maturity_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "is_perpetual": {
+      "enum": [
+        "true",
+        "false"
+      ]
+    },
+    "coupon_type": {
+      "enum": [
+        "FIXED",
+        "FLOATING",
+        "ZERO",
+        "INFLATION_LINKED",
+        "STEP_UP",
+        "STEP_DOWN",
+        null
+      ]
+    },
+    "coupon_frequency": {
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "4",
+        "12",
+        null
+      ]
+    },
+    "day_count": {
+      "enum": [
+        "ACT/ACT_ICMA",
+        "30/360",
+        "ACT/360",
+        "ACT/365F",
+        null
+      ]
+    },
+    "min_denomination": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "floating_series": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9_]{2,40}$"
+    },
+    "floating_spread": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "inflation_series": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9_]{2,40}$"
+    },
+    "fund_domicile": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z]{2}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,60}$"
+    }
+  }
+}

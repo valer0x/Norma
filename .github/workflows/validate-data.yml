@@ -1,0 +1,28 @@
+name: Validate data
+
+on:
+  pull_request:
+    paths:
+      - "data/**"
+      - "scripts/validate_data.py"
+      - "app/domain/**"
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      # Gli errori compaiono come annotazioni sulle righe dei file nella PR
+      - run: python scripts/validate_data.py --format github

@@ -1,0 +1,89 @@
+# Fonti citate dai dataset. Ogni riga di dati punta qui con source_id.
+# Preferire sempre il testo ufficiale (Normattiva, Gazzetta Ufficiale, Agenzia Entrate, MEF).
+
+# --- Normativa --------------------------------------------------------------
+- source_id: NORMATTIVA_DL_138_2011_ART2
+  publisher: NORMATTIVA
+  title: D.L. 13 agosto 2011, n. 138, art. 2 (aliquota 20% e regime dei titoli di Stato)
+  legal_ref: D.L. 138/2011, art. 2, commi 6, 7 e 9
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2011-08-13;138~art2
+
+- source_id: NORMATTIVA_DL_201_2011_ART19
+  publisher: NORMATTIVA
+  title: D.L. 6 dicembre 2011, n. 201, art. 19 (imposta di bollo su prodotti finanziari e IVAFE)
+  legal_ref: D.L. 201/2011, art. 19
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2011-12-06;201~art19
+  notes: >-
+    Le versioni storiche si consultano aggiungendo !vig=AAAA-MM-GG all'URL.
+    Commi 18-20 abrogati dal 1-1-2027 (sostituiti dal D.Lgs. 123/2025).
+
+- source_id: DLGS_123_2025
+  publisher: GAZZETTA_UFFICIALE
+  title: D.Lgs. n. 123/2025 - testo unico che dal 2027 disciplina imposta di bollo e IVAFE
+  legal_ref: D.Lgs. 123/2025 (G.U. n. 186 del 12-8-2025, S.O. n. 29/L)
+  url: https://www.normattiva.it/eli/id/2025/08/12/25G00124/ORIGINAL
+  published_on: "2025-08-12"
+  notes: >-
+    Tariffa parte I art. 9 (bollo) e art. 168 (IVAFE). Applicazione dal 1-1-2027
+    (rinvio disposto dal D.L. 200/2025).
+
+- source_id: ADE_CIRC_11E_2012
+  publisher: AGENZIA_ENTRATE
+  title: Circolare n. 11/E del 28 marzo 2012 - Riforma della tassazione delle rendite finanziarie
+  url: https://www.agenziaentrate.gov.it/portale/documents/20143/299598/Circolare+11+28032012_Circolare+riforma+rendite+modificata+_2_.pdf/e0f1413a-2c50-25f3-8f3e-55429495fa48
+  published_on: "2012-03-28"
+
+- source_id: ADE_CIRC_12E_2013
+  publisher: AGENZIA_ENTRATE
+  title: Circolare n. 12/E del 3 maggio 2013 - Imposta di bollo su comunicazioni relative a prodotti finanziari
+  url: https://dirittobancario.it/wp-content/uploads/sites/default/files/allegati/circolare_agenzia_delle_entrate_3_maggio_2013_n._12_e.pdf
+  published_on: "2013-05-03"
+  notes: Copia del testo ufficiale ospitata da dirittobancario.it.
+
+- source_id: ADE_CIRC_19E_2014
+  publisher: AGENZIA_ENTRATE
+  title: Circolare n. 19/E del 27 giugno 2014 - Aliquota 26% sui redditi di natura finanziaria
+  url: https://agenziaentrate.gov.it/portale/documents/20143/298850/Circolare+n19E+del+27+giugno+2014_Cir19e+del+27+06+14.pdf/429c76f6-6236-4071-79ae-65af4aadd134
+  published_on: "2014-06-27"
+
+# --- MEF: emissioni ---------------------------------------------------------
+- source_id: MEF_ASTA_BTP5_2025_09_26
+  publisher: MEF
+  title: Risultati asta BTP 5 anni del 26/09/2025 (IT0005671273)
+  url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_it/debito_pubblico/risultati_aste/risultati_aste_btp_5_anni/BTP-5-Anni-Risultati-Asta-26.09.2025.pdf
+  published_on: "2025-09-26"
+
+- source_id: MEF_ASTA_BOT12_2025_10_10
+  publisher: MEF
+  title: Risultati asta BOT 12 mesi del 10/10/2025 (IT0005674335)
+  url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_it/debito_pubblico/risultati_aste/risultati_aste_bot_12_mesi/BOT-12-Mesi-Risultati-Asta-10.10.2025.pdf
+  published_on: "2025-10-10"
+
+- source_id: MEF_BTP_ITALIA_20_2032
+  publisher: MEF
+  title: BTP Italia 04/06/2032 (ventesima emissione) - Information Memorandum e scheda informativa
+  url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_it/debito_pubblico/comunicazioni_emissioni/btp_italia_comunicazione_emissione/Information-Memorandum-BTP-Italia-04.06.2032-20.pdf
+  notes: >-
+    Tasso reale definitivo: https://www.mef.gov.it/ufficio-stampa/comunicati/2025/BTP-Italia-ventesima-emissione-tasso-annuo-definitivo-pari-all185/
+
+- source_id: MEF_ASTA_CCTEU_2025_05_29
+  publisher: MEF
+  title: Risultati asta CCTeu del 29/05/2025 (IT0005652828)
+  url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_it/debito_pubblico/risultati_aste/risultati_aste_cct_eu/CCTeu-7-Anni-Risultati-Asta-29.05.2025.pdf
+  published_on: "2025-05-29"
+
+- source_id: MEF_CEDOLE_CCTEU_2026_03_31
+  publisher: MEF
+  title: CCTeu - tabella cedole al 31/03/2026
+  url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/cedole_cct_e_ccteu/CCT-eu-coupons-as-31.03.2026.pdf
+
+- source_id: MEF_CEDOLE_CCTEU_2026_09_30
+  publisher: MEF
+  title: CCTeu - tabella cedole al 30/09/2026
+  url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/cedole_cct_e_ccteu/CCT-eu-coupons-as-30.09.2026.pdf
+
+# --- Serie di riferimento ---------------------------------------------------
+- source_id: MEF_CCTEU_SCHEDA
+  publisher: MEF
+  title: CCTeu - caratteristiche del titolo (indicizzazione Euribor 6 mesi)
+  url: https://www.dt.mef.gov.it/it/debito_pubblico/titoli_di_stato/quali_sono_titoli/ccteu/

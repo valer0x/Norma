@@ -1,0 +1,229 @@
+# Regole fiscali con storico SCD2: ogni voce vale in [valid_from, valid_to).
+# Aliquote come frazioni tra virgolette ("0.26" = 26%), mai come numeri YAML.
+#
+# Regimi:
+#   STANDARD      aliquota ordinaria su redditi di natura finanziaria
+#   REDUCED_GOVT  titoli di Stato italiani ed equiparati, titoli di Stati white list
+#                 (e, dal 1-7-2014, dei loro enti territoriali)
+#   DEFAULT       regime ordinario di bollo / IVAFE
+#   PRIVILEGED_TAX_STATE  IVAFE su prodotti detenuti in Stati a fiscalità privilegiata
+#
+# Non ancora coperti (da verificare prima di inserirli):
+#   - periodo ante 2012 (non esisteva un'unica aliquota ordinaria: 12,5% e 27%)
+#   - IVAFE per soggetti diversi dalle persone fisiche (dal 2020, con tetto di 14.000 euro)
+#   - esenzione bollo per buoni fruttiferi postali fino a 5.000 euro
+#   - nuovo TUIR (D.Lgs. 117/2026) dal 2027 per le aliquote sui redditi
+
+# --- Redditi di capitale ----------------------------------------------------
+- tax_type: CAPITAL_INCOME
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.20"
+  valid_from: 2012-01-01
+  valid_to: 2014-07-01
+  description: >-
+    Aliquota unica del 20% su redditi di capitale. Per le obbligazioni si applica agli
+    interessi maturati dal 1-1-2012.
+  legal_ref: D.L. 138/2011, art. 2, commi 6 e 9
+  source_id: ADE_CIRC_11E_2012
+
+- tax_type: CAPITAL_INCOME
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.26"
+  valid_from: 2014-07-01
+  valid_to: null
+  description: >-
+    Aliquota del 26% sugli interessi maturati dal 1-7-2014, qualunque sia la data di
+    emissione del titolo.
+  legal_ref: D.L. 66/2014 (conv. L. 89/2014), art. 3, commi 1, 7 e 8
+  source_id: ADE_CIRC_19E_2014
+
+- tax_type: CAPITAL_INCOME
+  regime_code: REDUCED_GOVT
+  taxpayer_type: ANY
+  rate: "0.125"
+  valid_from: 2012-01-01
+  valid_to: null
+  description: >-
+    12,5% su titoli di Stato italiani ed equiparati e su titoli di Stati white list; dal
+    1-7-2014 anche sui titoli dei loro enti territoriali. Aliquota invariata dal 2012.
+  legal_ref: >-
+    D.L. 138/2011, art. 2, comma 7, lett. a) e b); D.L. 66/2014, art. 3, comma 2,
+    lett. a) e b); D.Lgs. 239/1996, art. 2, comma 1-bis
+  source_id: ADE_CIRC_19E_2014
+
+# --- Redditi diversi (plusvalenze) -----------------------------------------
+- tax_type: CAPITAL_GAIN
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.20"
+  valid_from: 2012-01-01
+  valid_to: 2014-07-01
+  description: Aliquota del 20% sulle plusvalenze realizzate dal 1-1-2012.
+  legal_ref: D.L. 138/2011, art. 2, commi 6 e 9
+  source_id: ADE_CIRC_11E_2012
+
+- tax_type: CAPITAL_GAIN
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.26"
+  valid_from: 2014-07-01
+  valid_to: null
+  description: Aliquota del 26% sulle plusvalenze realizzate dal 1-7-2014.
+  legal_ref: D.L. 66/2014 (conv. L. 89/2014), art. 3, comma 1
+  source_id: ADE_CIRC_19E_2014
+
+- tax_type: CAPITAL_GAIN
+  regime_code: REDUCED_GOVT
+  taxpayer_type: ANY
+  rate: "0.125"
+  valid_from: 2012-01-01
+  valid_to: null
+  description: >-
+    12,5% sulle plusvalenze (art. 67, c. 1, lett. c-ter TUIR) relative a titoli di Stato
+    ed equiparati e a titoli di Stati white list.
+  legal_ref: D.L. 138/2011, art. 2, comma 7; D.L. 66/2014, art. 3, comma 2, lett. a)
+  source_id: ADE_CIRC_19E_2014
+
+# --- Imposta di bollo su comunicazioni relative a prodotti finanziari --------
+# "LEGAL_ENTITY" indica i clienti diversi dalle persone fisiche.
+- tax_type: STAMP_DUTY
+  regime_code: DEFAULT
+  taxpayer_type: ANY
+  rate: "0.001"
+  min_amount: "34.20"
+  max_amount: "1200.00"
+  valid_from: 2012-01-01
+  valid_to: 2013-01-01
+  description: 1 per mille annuo, minimo 34,20 euro, massimo 1.200 euro per tutti i clienti.
+  legal_ref: DPR 642/1972, Tariffa parte I, art. 13, c. 2-bis e 2-ter (come sostituito dal D.L. 201/2011, art. 19, c. 1)
+  source_id: NORMATTIVA_DL_201_2011_ART19
+
+- tax_type: STAMP_DUTY
+  regime_code: DEFAULT
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.0015"
+  min_amount: "34.20"
+  valid_from: 2013-01-01
+  valid_to: 2014-01-01
+  description: 1,5 per mille annuo, minimo 34,20 euro, nessun tetto per le persone fisiche.
+  legal_ref: DPR 642/1972, Tariffa parte I, art. 13, c. 2-bis e 2-ter
+  source_id: ADE_CIRC_12E_2013
+
+- tax_type: STAMP_DUTY
+  regime_code: DEFAULT
+  taxpayer_type: LEGAL_ENTITY
+  rate: "0.0015"
+  min_amount: "34.20"
+  max_amount: "4500.00"
+  valid_from: 2013-01-01
+  valid_to: 2014-01-01
+  description: 1,5 per mille annuo, minimo 34,20 euro, massimo 4.500 euro per i clienti diversi dalle persone fisiche.
+  legal_ref: DPR 642/1972, Tariffa parte I, art. 13, c. 2-ter (tetto introdotto da L. 228/2012, art. 1, c. 509)
+  source_id: ADE_CIRC_12E_2013
+
+- tax_type: STAMP_DUTY
+  regime_code: DEFAULT
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.002"
+  valid_from: 2014-01-01
+  valid_to: 2027-01-01
+  description: 2 per mille annuo, senza minimo né tetto per le persone fisiche.
+  legal_ref: DPR 642/1972, Tariffa parte I, art. 13, c. 2-bis e 2-ter
+  source_id: NORMATTIVA_DL_201_2011_ART19
+
+- tax_type: STAMP_DUTY
+  regime_code: DEFAULT
+  taxpayer_type: LEGAL_ENTITY
+  rate: "0.002"
+  max_amount: "14000.00"
+  valid_from: 2014-01-01
+  valid_to: 2027-01-01
+  description: 2 per mille annuo, massimo 14.000 euro per i clienti diversi dalle persone fisiche.
+  legal_ref: DPR 642/1972, Tariffa parte I, art. 13, c. 2-ter
+  source_id: NORMATTIVA_DL_201_2011_ART19
+
+- tax_type: STAMP_DUTY
+  regime_code: DEFAULT
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.002"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: 2 per mille annuo, invariato nel testo unico in vigore dal 2027.
+  legal_ref: D.Lgs. 123/2025, Tariffa parte I, art. 9
+  source_id: DLGS_123_2025
+
+- tax_type: STAMP_DUTY
+  regime_code: DEFAULT
+  taxpayer_type: LEGAL_ENTITY
+  rate: "0.002"
+  max_amount: "14000.00"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: 2 per mille annuo, massimo 14.000 euro per i clienti diversi dalle persone fisiche; invariato nel testo unico.
+  legal_ref: D.Lgs. 123/2025, Tariffa parte I, art. 9
+  source_id: DLGS_123_2025
+
+# --- IVAFE (persone fisiche) -----------------------------------------------
+- tax_type: IVAFE
+  regime_code: DEFAULT
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.001"
+  valid_from: 2012-01-01
+  valid_to: 2013-01-01
+  description: 1 per mille sul valore dei prodotti finanziari detenuti all'estero.
+  legal_ref: D.L. 201/2011, art. 19, c. 18-20
+  source_id: NORMATTIVA_DL_201_2011_ART19
+
+- tax_type: IVAFE
+  regime_code: DEFAULT
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.0015"
+  valid_from: 2013-01-01
+  valid_to: 2014-01-01
+  description: 1,5 per mille sul valore dei prodotti finanziari detenuti all'estero.
+  legal_ref: D.L. 201/2011, art. 19, c. 18-20
+  source_id: NORMATTIVA_DL_201_2011_ART19
+
+- tax_type: IVAFE
+  regime_code: DEFAULT
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.002"
+  valid_from: 2014-01-01
+  valid_to: 2027-01-01
+  description: 2 per mille sul valore dei prodotti finanziari detenuti all'estero.
+  legal_ref: D.L. 201/2011, art. 19, c. 18-20
+  source_id: NORMATTIVA_DL_201_2011_ART19
+
+- tax_type: IVAFE
+  regime_code: DEFAULT
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.002"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: 2 per mille, invariato nel testo unico in vigore dal 2027.
+  legal_ref: D.Lgs. 123/2025, art. 168
+  source_id: DLGS_123_2025
+
+- tax_type: IVAFE
+  regime_code: PRIVILEGED_TAX_STATE
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.004"
+  valid_from: 2024-01-01
+  valid_to: 2027-01-01
+  description: >-
+    4 per mille sui prodotti finanziari detenuti in Stati a regime fiscale privilegiato
+    (D.M. 4-5-1999).
+  legal_ref: D.L. 201/2011, art. 19, c. 20-bis
+  source_id: NORMATTIVA_DL_201_2011_ART19
+
+- tax_type: IVAFE
+  regime_code: PRIVILEGED_TAX_STATE
+  taxpayer_type: NATURAL_PERSON
+  rate: "0.004"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: 4 per mille, invariato nel testo unico in vigore dal 2027.
+  legal_ref: D.Lgs. 123/2025, art. 168, c. 5
+  source_id: DLGS_123_2025
