@@ -1,14 +1,8 @@
-"""Test di sync_db.py contro un PostgreSQL reale con db/schema.sql caricato.
-
-Girano solo se NORMA_TEST_DSN è impostata (in CI sì). Ogni test lavora in una
-transazione che viene annullata alla fine: il database resta com'era.
-"""
+"""Test di sync_db.py contro un PostgreSQL reale (fixture conn in conftest.py)."""
 
 from __future__ import annotations
 
-import os
 import shutil
-from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -20,29 +14,11 @@ psycopg = pytest.importorskip("psycopg")
 from scripts.sync_db import TableResult, sync  # noqa: E402
 from scripts.validate_data import Dataset, load_and_validate, load_dataset  # noqa: E402
 
-DSN = os.environ.get("NORMA_TEST_DSN")
-pytestmark = pytest.mark.skipif(not DSN, reason="NORMA_TEST_DSN non impostata")
-
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "fixtures" / "minimal_valid"
 SCHEMAS = ROOT / "data" / "_schemas"
 TAX_RULES = "fiscal/tax_rules.yaml"
 COUPONS = "coupons/IT/IT000TEST015.csv"
-
-
-@pytest.fixture
-def conn() -> Iterator[Any]:
-    connection = psycopg.connect(DSN)
-    try:
-        # Si parte da tabelle vuote; TRUNCATE è transazionale, il rollback finale lo annulla.
-        connection.execute(
-            "TRUNCATE sources, countries, reference_series, issuers, instruments, "
-            "countries_whitelist, tax_rules, coupon_schedules CASCADE"
-        )
-        yield connection
-    finally:
-        connection.rollback()
-        connection.close()
 
 
 @pytest.fixture
@@ -78,7 +54,7 @@ def rate_at(conn: Any, day: str) -> Decimal:
         (day,),
     ).fetchone()
     assert row is not None, f"nessuna aliquota valida il {day}"
-    return Decimal(row[0])
+    return Decimal(row["rate"])
 
 
 # ---------------------------------------------------------------------------
@@ -101,7 +77,7 @@ def test_instrument_is_linked_to_issuer(conn: Any, data_dir: Path) -> None:
         "SELECT i.issuer_code FROM instruments s JOIN issuers i USING (issuer_id) "
         "WHERE s.isin = 'IT000TEST015'"
     ).fetchone()
-    assert row == ("TEST_SOVEREIGN",)
+    assert row == {"issuer_code": "TEST_SOVEREIGN"}
 
 
 def test_changed_value_is_updated(conn: Any, data_dir: Path) -> None:

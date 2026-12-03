@@ -56,6 +56,25 @@ python scripts/sync_db.py             # applica
 NORMA_TEST_DSN="$DATABASE_URL" pytest tests/integration
 ```
 
+## API
+
+```bash
+export DATABASE_URL="host=localhost user=norma password=norma dbname=norma"
+uvicorn app.main:app --reload       # documentazione interattiva su http://localhost:8000/docs
+```
+
+| Endpoint | Cosa restituisce |
+|---|---|
+| `GET /api/v1/instruments/{isin}?date=` | anagrafica, regime fiscale e aliquote alla data, cedola in maturazione |
+| `GET /api/v1/instruments/{isin}?format=csv&header=false` | la stessa cosa in una riga CSV, per Google Sheets ed Excel |
+| `GET /api/v1/instruments/{isin}/cash-flows` | calendario di cedole e rimborsi |
+| `GET /api/v1/tax-rules?date=&tax_type=` | regole fiscali in vigore alla data |
+
+Google Sheets: `=IMPORTDATA("https://<host>/api/v1/instruments/IT0005671273?format=csv")`
+
+Gli errori seguono RFC 7807 (`application/problem+json`). Senza `date` si usa la data odierna
+(ora italiana).
+
 ## Licenza
 
 Da definire (codice e dati avranno licenze separate).

@@ -1,0 +1,79 @@
+from datetime import date
+
+import pytest
+
+from app.domain.tax_engine import REDUCED_GOVT, STANDARD, classify_capital_income
+
+
+def classify(
+    issuer_type: str,
+    country: str | None,
+    whitelisted: bool = False,
+    on: date = date(2025, 1, 1),
+    instrument_class: str = "BOND",
+) -> str | None:
+    return classify_capital_income(
+        instrument_class=instrument_class,
+        issuer_type=issuer_type,
+        issuer_country=country,
+        issuer_whitelisted=whitelisted,
+        on=on,
+    ).regime
+
+
+def test_italian_government_bond_is_reduced() -> None:
+    assert classify("SOVEREIGN", "IT") == REDUCED_GOVT
+
+
+def test_italian_government_bond_is_reduced_even_if_italy_not_in_white_list_table() -> None:
+    assert classify("SOVEREIGN", "IT", whitelisted=False) == REDUCED_GOVT
+
+
+def test_foreign_government_bond_depends_on_white_list() -> None:
+    assert classify("SOVEREIGN", "DE", whitelisted=True) == REDUCED_GOVT
+    assert classify("SOVEREIGN", "XX", whitelisted=False) == STANDARD
+
+
+@pytest.mark.parametrize(
+    ("on", "expected"),
+    [
+        (date(2014, 6, 30), STANDARD),  # l'ultimo giorno prima dell'estensione
+        (date(2014, 7, 1), REDUCED_GOVT),  # dal 1/7/2014
+    ],
+)
+def test_white_list_sub_sovereign_reduced_only_from_july_2014(on: date, expected: str) -> None:
+    assert classify("SUB_SOVEREIGN", "DE", whitelisted=True, on=on) == expected
+
+
+def test_non_white_list_sub_sovereign_is_standard() -> None:
+    assert classify("SUB_SOVEREIGN", "XX", whitelisted=False, on=date(2020, 1, 1)) == STANDARD
+
+
+@pytest.mark.parametrize("issuer_type", ["CORPORATE", "FINANCIAL"])
+def test_corporate_bonds_are_standard(issuer_type: str) -> None:
+    assert classify(issuer_type, "IT") == STANDARD
+
+
+@pytest.mark.parametrize(
+    ("issuer_type", "country", "instrument_class"),
+    [
+        # sovranazionali: dipende dall'accordo internazionale, non ancora verificato
+        ("SUPRANATIONAL", None, "BOND"),
+        ("AGENCY", "IT", "BOND"),
+        ("SUB_SOVEREIGN", "IT", "BOND"),  # enti territoriali italiani: non ancora verificato
+        ("FUND_MANAGER", "IE", "ETF"),
+        ("ETP_VEHICLE", "IE", "ETC"),
+    ],
+)
+def test_unverified_cases_return_no_regime(
+    issuer_type: str, country: str | None, instrument_class: str
+) -> None:
+    result = classify_capital_income(
+        instrument_class=instrument_class,
+        issuer_type=issuer_type,
+        issuer_country=country,
+        issuer_whitelisted=True,
+        on=date(2025, 1, 1),
+    )
+    assert result.regime is None
+    assert "non ancora" in result.reason

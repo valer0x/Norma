@@ -1,0 +1,92 @@
+"""Modelli delle risposte. I Decimal vengono serializzati come stringhe: mai float."""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+
+from pydantic import BaseModel, Field
+
+
+class IssuerOut(BaseModel):
+    code: str
+    name: str
+    type: str
+    country: str | None
+
+
+class CouponTermsOut(BaseModel):
+    type: str | None
+    frequency: int | None = Field(description="Cedole per anno (0 = zero coupon)")
+    day_count: str | None
+    floating_series: str | None
+    floating_spread: Decimal | None
+    inflation_series: str | None
+
+
+class RateOut(BaseModel):
+    rate: Decimal = Field(description='Frazione decimale: "0.125" = 12,5%')
+    valid_from: date
+    valid_to: date | None = Field(description="Esclusa; null = in vigore")
+    legal_ref: str
+    source_url: str | None
+
+
+class TaxOut(BaseModel):
+    regime: str | None
+    reason: str
+    capital_income: RateOut | None = Field(description="Interessi, cedole, scarto di emissione")
+    capital_gain: RateOut | None = Field(description="Plusvalenze")
+    note: str | None = None
+
+
+class CouponOut(BaseModel):
+    accrual_start: date
+    accrual_end: date
+    payment_date: date
+    annual_rate: Decimal | None
+    gross_amount_per_100: Decimal | None
+    status: str
+
+
+class InstrumentOut(BaseModel):
+    isin: str
+    name: str
+    instrument_class: str
+    product_line: str | None
+    currency: str
+    status: str
+    issuer: IssuerOut
+    issue_date: date | None
+    maturity_date: date | None
+    coupon: CouponTermsOut
+    as_of: date = Field(description="Data a cui si riferiscono regime fiscale e cedola corrente")
+    outstanding: bool = Field(description="Il titolo era in circolazione alla data as_of")
+    tax: TaxOut
+    current_coupon: CouponOut | None = Field(description="Cedola in maturazione alla data as_of")
+    source_url: str | None
+
+
+class CashFlowOut(BaseModel):
+    flow_type: str
+    accrual_start: date | None
+    accrual_end: date | None
+    payment_date: date
+    annual_rate: Decimal | None
+    gross_amount_per_100: Decimal | None
+    index_ratio: Decimal | None
+    status: str
+
+
+class TaxRuleOut(BaseModel):
+    tax_type: str
+    regime_code: str
+    taxpayer_type: str
+    rate: Decimal
+    min_amount: Decimal | None
+    max_amount: Decimal | None
+    valid_from: date
+    valid_to: date | None
+    description: str
+    legal_ref: str
+    source_url: str | None

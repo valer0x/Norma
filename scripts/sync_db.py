@@ -35,6 +35,7 @@ from typing import Any
 
 import psycopg
 from psycopg import sql
+from psycopg.rows import tuple_row
 
 if __package__ in (None, ""):  # esecuzione diretta: python scripts/sync_db.py
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -209,7 +210,8 @@ def sync(conn: psycopg.Connection[Any], dataset: Dataset) -> list[TableResult]:
     results = {spec.table: TableResult(spec.table) for spec in TABLES}
     desired: dict[str, set[tuple[Any, ...]]] = {}
 
-    with conn.cursor() as cur:
+    # Righe come tuple, qualunque sia il row_factory della connessione ricevuta.
+    with conn.cursor(row_factory=tuple_row) as cur:
         for spec in TABLES:
             result = results[spec.table]
             query = _upsert_sql(spec)
