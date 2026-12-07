@@ -27,6 +27,7 @@ import io
 import itertools
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
@@ -207,7 +208,15 @@ DATASETS: tuple[DatasetSpec, ...] = (
         lambda p: p.startswith("coupons/") and p.endswith(".csv"),
         _load_csv,
     ),
+    DatasetSpec(
+        "fx_rates",
+        "fx_rates",
+        lambda p: p.startswith("fx/") and p.endswith(".csv"),
+        _load_csv,
+    ),
 )
+
+FX_RATE_TYPES = {"ECB_REFERENCE", "BDI_DAILY", "BDI_MONTHLY_AVG"}
 
 IGNORED_FILES = {"README.md", ".gitkeep"}
 
@@ -266,6 +275,10 @@ def load_dataset(data_dir: Path, issues: list[Issue]) -> Dataset:
             if matched.name == "coupons":
                 # L'ISIN è il nome del file: lo rendiamo esplicito sulla riga.
                 record.data["isin"] = path.stem
+            elif matched.name == "fx_rates":
+                # fx/<TIPO>/<VALUTA>.csv
+                record.data["currency"] = path.stem
+                record.data["rate_type"] = path.parent.name
             tables[matched.name].append(record)
     return Dataset(dict(tables))
 
@@ -316,6 +329,7 @@ def check_dates_parse(ds: Dataset) -> Iterator[Issue]:
         "record_date",
         "fixed_on",
         "known_from",
+        "rate_date",
     )
     for records in ds.tables.values():
         for r in records:
@@ -374,6 +388,11 @@ def check_uniqueness(ds: Dataset) -> Iterator[Issue]:
         lambda d: (d.get("isin"), d.get("flow_type"), d.get("payment_date")),
         "flusso (isin, flow_type, payment_date)",
     )
+    yield from check_unique(
+        ds.get("fx_rates"),
+        lambda d: (d.get("rate_type"), d.get("currency"), d.get("rate_date")),
+        "cambio (rate_type, currency, rate_date)",
+    )
 
 
 def check_identifiers(ds: Dataset) -> Iterator[Issue]:
@@ -420,6 +439,7 @@ def check_references(ds: Dataset) -> Iterator[Issue]:
         ("countries_whitelist", "country_code", countries, "paese"),
         ("tax_rules", "source_id", sources, "fonte"),
         ("coupons", "source_id", sources, "fonte"),
+        ("fx_rates", "source_id", sources, "fonte"),
     ]
     for table, field, valid, label in rules:
         for r in ds.get(table):
@@ -635,6 +655,27 @@ def check_coupons(ds: Dataset) -> Iterator[Issue]:
                 )
 
 
+def check_fx_rates(ds: Dataset) -> Iterator[Issue]:
+    """Percorso fx/<TIPO>/<VALUTA>.csv valido e cambi positivi (gli stessi CHECK di fx_rates)."""
+    seen_files: set[str] = set()
+    for r in ds.get("fx_rates"):
+        d = r.data
+        if r.file not in seen_files:
+            seen_files.add(r.file)
+            currency, rate_type = d["currency"], d["rate_type"]
+            if rate_type not in FX_RATE_TYPES:
+                yield Issue(
+                    r.file, 1, f"cartella {rate_type!r}: attesa una di {sorted(FX_RATE_TYPES)}"
+                )
+            if re.fullmatch("[A-Z]{3}", currency) is None:
+                yield Issue(r.file, 1, f"il nome del file non è un codice ISO 4217: {currency!r}")
+            elif currency == "EUR":
+                yield Issue(r.file, 1, "i cambi sono contro euro: EUR non ammesso")
+        value = _dec(d.get("units_per_eur"))
+        if value is not None and value <= 0:
+            yield Issue(r.file, r.line, f"units_per_eur deve essere positivo: {value}")
+
+
 CHECKS: tuple[Callable[[Dataset], Iterator[Issue]], ...] = (
     check_dates_parse,
     check_uniqueness,
@@ -646,6 +687,7 @@ CHECKS: tuple[Callable[[Dataset], Iterator[Issue]], ...] = (
     check_issuers,
     check_instruments,
     check_coupons,
+    check_fx_rates,
 )
 
 

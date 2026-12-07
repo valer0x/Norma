@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import date, datetime
+import re
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
@@ -21,6 +22,7 @@ from app.schemas import (
     CashFlowOut,
     CouponOut,
     CouponTermsOut,
+    FxRateOut,
     InstrumentOut,
     IssuerOut,
     RateOut,
@@ -35,7 +37,15 @@ AsOf = Annotated[
     date | None,
     Query(alias="date", description="Data di riferimento AAAA-MM-GG (default: oggi, ora italiana)"),
 ]
+Format = Annotated[
+    Literal["json", "csv"], Query(description="csv per Google Sheets (IMPORTDATA) ed Excel")
+]
+Header = Annotated[bool, Query(description="Solo csv: includere la riga di intestazione")]
 TZ_ROME = ZoneInfo("Europe/Rome")
+# Oltre questa distanza tra la data richiesta e l'ultimo cambio disponibile il dato
+# manca (serie non aggiornata o data fuori copertura): meglio un errore che un cambio
+# vecchio. Le chiusure più lunghe del calendario TARGET (Pasqua) sono di 4 giorni.
+FX_MAX_GAP = timedelta(days=7)
 
 
 def _today() -> date:
@@ -90,12 +100,8 @@ def get_instrument(
     isin: str,
     conn: Conn,
     as_of: AsOf = None,
-    format: Annotated[
-        Literal["json", "csv"], Query(description="csv per Google Sheets (IMPORTDATA) ed Excel")
-    ] = "json",
-    header: Annotated[
-        bool, Query(description="Solo csv: includere la riga di intestazione")
-    ] = True,
+    format: Format = "json",
+    header: Header = True,
 ) -> InstrumentOut | Response:
     isin = _check_isin(isin)
     on = as_of or _today()
@@ -176,6 +182,10 @@ def _instrument_csv(i: InstrumentOut, header: bool) -> Response:
         "current_coupon_gross_per_100": cc.gross_amount_per_100 if cc else None,
         "current_coupon_payment_date": cc.payment_date if cc else None,
     }
+    return _csv_response(fields, header)
+
+
+def _csv_response(fields: dict[str, object], header: bool) -> Response:
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\n")
     if header:
@@ -209,3 +219,51 @@ def get_tax_rules(
 ) -> list[TaxRuleOut]:
     on = as_of or _today()
     return [TaxRuleOut(**_clean(r)) for r in repo.get_tax_rules(conn, on, tax_type)]
+
+
+@router.get(
+    "/fx/{currency}",
+    response_model=FxRateOut,
+    summary="Cambio ufficiale contro euro alla data",
+    responses={200: {"content": {"text/csv": {}}}},
+)
+def get_fx_rate(
+    currency: str,
+    conn: Conn,
+    as_of: AsOf = None,
+    rate_type: Annotated[Literal["ECB_REFERENCE"], Query()] = "ECB_REFERENCE",
+    format: Format = "json",
+    header: Header = True,
+) -> FxRateOut | Response:
+    code = currency.strip().upper()
+    if re.fullmatch("[A-Z]{3}", code) is None or code == "EUR":
+        raise ProblemError(
+            422,
+            "invalid-currency",
+            "Valuta non valida",
+            f"{currency!r}: serve un codice ISO 4217 diverso da EUR (i cambi sono contro euro)",
+        )
+    today = _today()
+    on = as_of or today
+    if on > today:
+        raise ProblemError(
+            422, "date-in-future", "Data futura", f"il cambio del {on} non è ancora pubblicato"
+        )
+    row = repo.get_fx_rate(conn, code, rate_type, on)
+    if row is None or on - row["rate_date"] > FX_MAX_GAP:
+        raise ProblemError(
+            404,
+            "fx-rate-not-found",
+            "Cambio non disponibile",
+            f"nessun cambio {rate_type} per {code} nei {FX_MAX_GAP.days} giorni fino al {on}",
+        )
+    result = FxRateOut(currency=code, rate_type=rate_type, as_of=on, **_clean(row))
+    if format == "csv":
+        fields: dict[str, object] = {
+            "currency": result.currency,
+            "as_of": result.as_of,
+            "rate_date": result.rate_date,
+            "units_per_eur": result.units_per_eur,
+        }
+        return _csv_response(fields, header)
+    return result

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cambio contro euro",
+  "description": "Riga di data/fx/<TIPO>/<VALUTA>.csv: unità di valuta per 1 euro (incerto per certo)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rate_date",
+    "units_per_eur",
+    "source_id"
+  ],
+  "properties": {
+    "rate_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "units_per_eur": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d+)?$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,60}$"
+    }
+  }
+}

@@ -82,6 +82,16 @@
   title: CCTeu - tabella cedole al 30/09/2026
   url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/cedole_cct_e_ccteu/CCT-eu-coupons-as-30.09.2026.pdf
 
+# --- Cambi ------------------------------------------------------------------
+- source_id: ECB_EXR
+  publisher: BCE
+  title: Tassi di cambio di riferimento dell'euro (euro foreign exchange reference rates)
+  url: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
+  notes: >-
+    Serie storica completa: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip
+    (scaricata da scripts/fetch_ecb_fx.py). Pubblicati verso le 16:00 CET nei giorni
+    lavorativi TARGET; la BCE li dichiara a solo scopo informativo.
+
 # --- Serie di riferimento ---------------------------------------------------
 - source_id: MEF_CCTEU_SCHEDA
   publisher: MEF

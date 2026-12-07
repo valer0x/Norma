@@ -103,3 +103,18 @@ def get_tax_rules(conn: Conn, on: date, tax_type: str | None) -> list[Row]:
         """,
         {"on": on, "tax_type": tax_type},
     ).fetchall()
+
+
+def get_fx_rate(conn: Conn, currency: str, rate_type: str, on: date) -> Row | None:
+    """Ultimo cambio pubblicato alla data (lookup as-of, coperto dalla chiave primaria)."""
+    return conn.execute(
+        """
+        SELECT f.rate_date, f.units_per_eur, src.url AS source_url
+        FROM fx_rates f
+        LEFT JOIN sources src USING (source_id)
+        WHERE f.currency = %s AND f.rate_type = %s AND f.rate_date <= %s::date
+        ORDER BY f.rate_date DESC
+        LIMIT 1
+        """,
+        (currency, rate_type, on),
+    ).fetchone()

@@ -267,3 +267,38 @@ def test_incomplete_schedule_is_a_warning(data_dir: Path) -> None:
     issues = validate(data_dir)
     assert [i.level for i in issues] == ["warning"]
     assert "calendario incompleto" in issues[0].message
+
+
+# --- cambi -----------------------------------------------------------------
+
+FX_USD = "fx/ECB_REFERENCE/USD.csv"
+
+
+def test_fx_zero_rate(data_dir: Path) -> None:
+    replace(data_dir, FX_USD, "1.1721", "0")
+    assert_single_error(data_dir, "units_per_eur deve essere positivo")
+
+
+def test_fx_rate_must_be_a_plain_decimal(data_dir: Path) -> None:
+    replace(data_dir, FX_USD, "1.1721", "1.1721e0")
+    assert any("units_per_eur" in i.message for i in errors(data_dir))
+
+
+def test_fx_duplicate_day(data_dir: Path) -> None:
+    append(data_dir, FX_USD, "2026-01-02,1.1721,TEST_SOURCE\n")
+    assert_single_error(data_dir, "cambio", "duplicato")
+
+
+def test_fx_euro_file_is_rejected(data_dir: Path) -> None:
+    (data_dir / FX_USD).rename(data_dir / "fx/ECB_REFERENCE/EUR.csv")
+    assert_single_error(data_dir, "EUR non ammesso")
+
+
+def test_fx_unknown_rate_type_folder(data_dir: Path) -> None:
+    (data_dir / "fx/ECB_REFERENCE").rename(data_dir / "fx/ECB_DAILY")
+    assert_single_error(data_dir, "cartella 'ECB_DAILY'")
+
+
+def test_fx_file_name_must_be_a_currency_code(data_dir: Path) -> None:
+    (data_dir / FX_USD).rename(data_dir / "fx/ECB_REFERENCE/usd.csv")
+    assert_single_error(data_dir, "ISO 4217")

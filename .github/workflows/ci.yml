@@ -73,5 +73,9 @@ jobs:
              WHERE tax_type = 'CAPITAL_INCOME' AND regime_code = 'STANDARD'
                AND validity @> DATE '2020-01-01';
             ASSERT r = 0.26, format('2020: atteso 0.26, ottenuto %s', r);
+            -- Cambio BCE di sabato 3/1/2026: vale quello di venerdì 2/1 (1,1721 USD per euro)
+            SELECT units_per_eur INTO r
+              FROM fx_rate_as_of('USD', 'ECB_REFERENCE', DATE '2026-01-03');
+            ASSERT r = 1.1721, format('USD 2026-01-03: atteso 1.1721, ottenuto %s', r);
           END $$;
           SQL

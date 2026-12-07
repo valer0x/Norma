@@ -2,8 +2,9 @@
 
 data/ è la fonte di verità: dopo la sync il database contiene esattamente le
 righe dei file, né più né meno, per le tabelle gestite qui. Le tabelle
-alimentate da altre pipeline (cambi, osservazioni di indici, attributi fiscali
-degli strumenti) non vengono toccate.
+alimentate da altre pipeline (osservazioni di indici, attributi fiscali degli
+strumenti) non vengono toccate. I cambi stanno in data/fx/ (scritti da
+scripts/fetch_ecb_fx.py) e si sincronizzano come il resto, in modalità bulk.
 
 Garanzie:
 * niente sync se la validazione fallisce;
@@ -81,6 +82,9 @@ class TableSync:
     dataset: str
     key: tuple[str, ...]
     columns: tuple[Column, ...]
+    # Tabelle grandi (serie storiche): COPY in una tabella temporanea e un solo upsert,
+    # invece di una query per riga. Stesse garanzie, stessi conteggi.
+    bulk: bool = False
 
     @property
     def non_key(self) -> tuple[Column, ...]:
@@ -147,33 +151,90 @@ TABLES: tuple[TableSync, ...] = (
          C("gross_amount_per_100", _decimal), C("index_ratio", _decimal), C("status"),
          C("fixed_on", _date), C("source_id")),
     ),
+    TableSync(
+        "fx_rates", "fx_rates", ("currency", "rate_type", "rate_date"),
+        (C("currency"), C("rate_type"), C("rate_date", _date), C("units_per_eur", _decimal),
+         C("source_id")),
+        bulk=True,
+    ),
 )  # fmt: skip
 
 
 # ---------------------------------------------------------------------------
 # SQL
 # ---------------------------------------------------------------------------
-def _upsert_sql(spec: TableSync) -> sql.Composed:
+def _cols(spec: TableSync) -> sql.Composed:
+    return sql.SQL(", ").join(sql.Identifier(c.name) for c in spec.columns)
+
+
+def _upsert_sql(spec: TableSync, rows: sql.Composable | None = None) -> sql.Composed:
+    """INSERT ... ON CONFLICT DO UPDATE, solo se qualche valore è cambiato.
+
+    rows: da dove arrivano le righe; di default VALUES con un parametro per colonna.
+    RETURNING (xmax = 0) distingue le righe inserite da quelle aggiornate.
+    """
     table = sql.Identifier(spec.table)
-    values = [
-        sql.SQL(c.value_sql).format(sql.Placeholder(c.name)) if c.value_sql
-        else sql.Placeholder(c.name)
-        for c in spec.columns
-    ]  # fmt: skip
+    if rows is None:
+        values = [
+            sql.SQL(c.value_sql).format(sql.Placeholder(c.name)) if c.value_sql
+            else sql.Placeholder(c.name)
+            for c in spec.columns
+        ]  # fmt: skip
+        rows = sql.SQL("VALUES ({})").format(sql.SQL(", ").join(values))
     non_key = [sql.Identifier(c.name) for c in spec.non_key]
     return sql.SQL(
-        "INSERT INTO {table} ({cols}) VALUES ({values}) "
+        "INSERT INTO {table} ({cols}) {rows} "
         "ON CONFLICT ({key}) DO UPDATE SET {assign} "
         "WHERE ROW({current}) IS DISTINCT FROM ROW({incoming}) "
         "RETURNING (xmax = 0) AS inserted"
     ).format(
         table=table,
-        cols=sql.SQL(", ").join(sql.Identifier(c.name) for c in spec.columns),
-        values=sql.SQL(", ").join(values),
+        cols=_cols(spec),
+        rows=rows,
         key=sql.SQL(", ").join(sql.Identifier(k) for k in spec.key),
         assign=sql.SQL(", ").join(sql.SQL("{c} = EXCLUDED.{c}").format(c=c) for c in non_key),
         current=sql.SQL(", ").join(sql.SQL("{t}.{c}").format(t=table, c=c) for c in non_key),
         incoming=sql.SQL(", ").join(sql.SQL("EXCLUDED.{c}").format(c=c) for c in non_key),
+    )
+
+
+def _staging(spec: TableSync) -> sql.Identifier:
+    return sql.Identifier(f"_incoming_{spec.table}")
+
+
+def _bulk_load(cur: psycopg.Cursor[Any], spec: TableSync, rows: list[dict[str, Any]]) -> None:
+    """Copia le righe desiderate in una tabella temporanea (COPY: una sola andata e ritorno)."""
+    assert not any(c.value_sql for c in spec.columns), "value_sql non supportato in modalità bulk"
+    staging = _staging(spec)
+    cur.execute(sql.SQL("DROP TABLE IF EXISTS {}").format(staging))
+    cur.execute(
+        sql.SQL("CREATE TEMP TABLE {s} AS SELECT {cols} FROM {t} WITH NO DATA").format(
+            s=staging, cols=_cols(spec), t=sql.Identifier(spec.table)
+        )
+    )
+    copy_sql = sql.SQL("COPY {s} ({cols}) FROM STDIN").format(s=staging, cols=_cols(spec))
+    with cur.copy(copy_sql) as copy:
+        for row in rows:
+            copy.write_row([row[c.name] for c in spec.columns])
+
+
+def _bulk_upsert_sql(spec: TableSync) -> sql.Composed:
+    rows = sql.SQL("SELECT {cols} FROM {s}").format(cols=_cols(spec), s=_staging(spec))
+    return _upsert_sql(spec, rows)
+
+
+def _bulk_delete_sql(spec: TableSync) -> sql.Composed:
+    """Elimina le righe che non sono più nella tabella temporanea."""
+    table, staging = sql.Identifier(spec.table), _staging(spec)
+    return sql.SQL(
+        "DELETE FROM {t} WHERE NOT EXISTS (SELECT 1 FROM {s} WHERE {cond}) RETURNING 1"
+    ).format(
+        t=table,
+        s=staging,
+        cond=sql.SQL(" AND ").join(
+            sql.SQL("{s}.{k} = {t}.{k}").format(s=staging, t=table, k=sql.Identifier(k))
+            for k in spec.key
+        ),
     )
 
 
@@ -218,11 +279,18 @@ def sync(conn: psycopg.Connection[Any], dataset: Dataset) -> list[TableResult]:
     with conn.cursor(row_factory=tuple_row) as cur:
         for spec in TABLES:
             result = results[spec.table]
+            rows = [spec.params(record.data) for record in dataset.get(spec.dataset)]
+            desired[spec.table] = {tuple(params[k] for k in spec.key) for params in rows}
+            if spec.bulk:
+                _bulk_load(cur, spec, rows)
+                cur.execute(_bulk_upsert_sql(spec))
+                flags = [row[0] for row in cur.fetchall()]
+                result.inserted += sum(flags)
+                result.updated += len(flags) - sum(flags)
+                result.unchanged += len(rows) - len(flags)
+                continue
             query = _upsert_sql(spec)
-            keys: set[tuple[Any, ...]] = set()
-            for record in dataset.get(spec.dataset):
-                params = spec.params(record.data)
-                keys.add(tuple(params[k] for k in spec.key))
+            for params in rows:
                 cur.execute(query, params)
                 row = cur.fetchone()
                 if row is None:
@@ -231,9 +299,13 @@ def sync(conn: psycopg.Connection[Any], dataset: Dataset) -> list[TableResult]:
                     result.inserted += 1
                 else:
                     result.updated += 1
-            desired[spec.table] = keys
 
         for spec in reversed(TABLES):  # prima i "figli", poi i "genitori"
+            if spec.bulk:
+                cur.execute(_bulk_delete_sql(spec))
+                results[spec.table].deleted += len(cur.fetchall())
+                cur.execute(sql.SQL("DROP TABLE {}").format(_staging(spec)))
+                continue
             cur.execute(_select_keys_sql(spec))
             existing = {tuple(row) for row in cur.fetchall()}
             delete = _delete_sql(spec)

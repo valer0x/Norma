@@ -68,3 +68,16 @@ def test_openapi_is_published(client: TestClient) -> None:
     spec = client.get("/openapi.json").json()
     assert spec["info"]["title"] == "Norma API"
     assert "/api/v1/instruments/{isin}" in spec["paths"]
+
+
+@pytest.mark.parametrize("currency", ["EUR", "US", "U5D"])
+def test_invalid_currency(client: TestClient, currency: str) -> None:
+    response = client.get(f"/api/v1/fx/{currency}")
+    assert response.status_code == 422
+    assert response.json()["type"] == "urn:norma:problem:invalid-currency"
+
+
+def test_fx_rate_in_the_future(client: TestClient) -> None:
+    response = client.get("/api/v1/fx/USD", params={"date": "2999-01-01"})
+    assert response.status_code == 422
+    assert response.json()["type"] == "urn:norma:problem:date-in-future"

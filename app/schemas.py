@@ -90,3 +90,18 @@ class TaxRuleOut(BaseModel):
     description: str
     legal_ref: str
     source_url: str | None
+
+
+class FxRateOut(BaseModel):
+    currency: str
+    rate_type: str = Field(description="ECB_REFERENCE = tassi di riferimento BCE")
+    as_of: date = Field(description="Data richiesta")
+    rate_date: date = Field(
+        description="Data del cambio usato: l'ultima quotazione disponibile alla data richiesta "
+        "(festivi e fine settimana usano il giorno lavorativo precedente)"
+    )
+    units_per_eur: Decimal = Field(
+        description='Unità di valuta per 1 euro, come pubblicato: "1.0801" USD = 1 EUR. '
+        "Controvalore in euro = importo in valuta / units_per_eur"
+    )
+    source_url: str | None

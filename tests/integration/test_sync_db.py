@@ -147,3 +147,30 @@ def test_list_without_coverage_is_unknown(conn: Any, data_dir: Path) -> None:
     sync(conn, load(data_dir))
     assert list_status(conn, "DE", "IT_WHITE_LIST", date(2020, 1, 1)) is True
     assert list_status(conn, "FR", "IT_WHITE_LIST", date(2020, 1, 1)) is None
+
+
+FX_USD = "fx/ECB_REFERENCE/USD.csv"
+
+
+def test_fx_rates_bulk_sync_counts_and_idempotency(conn: Any, data_dir: Path) -> None:
+    first = by_table(sync(conn, load(data_dir)))["fx_rates"]
+    assert (first.inserted, first.updated, first.deleted) == (3, 0, 0)
+    assert by_table(sync(conn, load(data_dir)))["fx_rates"].unchanged == 3
+
+    edit(data_dir, FX_USD, "1.1721", "1.1722")
+    path = data_dir / FX_USD
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")  # via l'ultimo giorno
+    result = by_table(sync(conn, load(data_dir)))["fx_rates"]
+    assert (result.inserted, result.updated, result.deleted, result.unchanged) == (0, 1, 1, 1)
+    row = conn.execute(
+        "SELECT units_per_eur FROM fx_rates WHERE currency = 'USD' AND rate_date = '2026-01-02'"
+    ).fetchone()
+    assert row["units_per_eur"] == Decimal("1.1722")
+
+
+def test_fx_rate_needs_a_known_source_in_the_database(conn: Any, data_dir: Path) -> None:
+    edit(data_dir, FX_USD, "1.1721,TEST_SOURCE", "1.1721,NOWHERE")
+    unvalidated = load_dataset(data_dir, [])
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        sync(conn, unvalidated)

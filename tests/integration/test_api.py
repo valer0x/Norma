@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -12,18 +13,24 @@ from fastapi.testclient import TestClient
 from app.core.db import get_conn
 from app.main import create_app
 from scripts.sync_db import sync
-from scripts.validate_data import load_and_validate
+from scripts.validate_data import Dataset, load_and_validate
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 BTP = "IT0005671273"  # BTP 2,85% 01/02/2031
 CCTEU = "IT0005652828"
 
 
-@pytest.fixture
-def client(conn: Any) -> Iterator[TestClient]:
+@cache
+def real_dataset() -> Dataset:
+    """Il dataset reale si valida una volta sola: con i cambi sono decine di migliaia di righe."""
     dataset, issues = load_and_validate(DATA)
     assert not [i for i in issues if i.level == "error"]
-    sync(conn, dataset)
+    return dataset
+
+
+@pytest.fixture
+def client(conn: Any) -> Iterator[TestClient]:
+    sync(conn, real_dataset())
 
     def same_transaction() -> Iterator[Any]:
         yield conn  # l'API vede i dati appena sincronizzati, non ancora committati
@@ -123,3 +130,44 @@ def test_stamp_duty_cap_by_taxpayer_type(client: TestClient) -> None:
     ).json()
     caps = {r["taxpayer_type"]: r["max_amount"] for r in rules}
     assert caps == {"NATURAL_PERSON": None, "LEGAL_ENTITY": "4500"}
+
+
+# --- cambi BCE (valori pubblicati dalla BCE, data/fx/ECB_REFERENCE) ----------
+
+
+def test_fx_rate_on_a_business_day(client: TestClient) -> None:
+    body = client.get("/api/v1/fx/USD", params={"date": "2025-12-31"}).json()
+    assert body["rate_date"] == "2025-12-31"
+    assert body["units_per_eur"] == "1.175"  # stringa, mai float
+    assert body["source_url"].startswith("https://www.ecb.europa.eu/")
+
+
+@pytest.mark.parametrize(
+    ("day", "rate_date"),
+    [
+        ("2026-01-03", "2026-01-02"),  # sabato: vale il venerdì
+        ("2025-04-21", "2025-04-17"),  # Lunedì dell'Angelo: vale il giovedì prima di Pasqua
+    ],
+)
+def test_fx_rate_on_closing_days_uses_last_publication(
+    client: TestClient, day: str, rate_date: str
+) -> None:
+    body = client.get("/api/v1/fx/usd", params={"date": day}).json()
+    assert body["rate_date"] == rate_date
+
+
+def test_fx_rate_before_coverage_is_404(client: TestClient) -> None:
+    response = client.get("/api/v1/fx/USD", params={"date": "2011-12-31"})
+    assert response.status_code == 404
+    assert response.json()["type"] == "urn:norma:problem:fx-rate-not-found"
+
+
+def test_fx_rate_for_uncovered_currency_is_404(client: TestClient) -> None:
+    assert client.get("/api/v1/fx/XAU", params={"date": "2025-12-31"}).status_code == 404
+
+
+def test_fx_rate_csv(client: TestClient) -> None:
+    response = client.get(
+        "/api/v1/fx/USD", params={"date": "2026-01-03", "format": "csv", "header": "false"}
+    )
+    assert response.text.strip() == "USD,2026-01-03,2026-01-02,1.1721"

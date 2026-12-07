@@ -69,8 +69,20 @@ uvicorn app.main:app --reload       # documentazione interattiva su http://local
 | `GET /api/v1/instruments/{isin}?format=csv&header=false` | la stessa cosa in una riga CSV, per Google Sheets ed Excel |
 | `GET /api/v1/instruments/{isin}/cash-flows` | calendario di cedole e rimborsi |
 | `GET /api/v1/tax-rules?date=&tax_type=` | regole fiscali in vigore alla data |
+| `GET /api/v1/fx/{valuta}?date=` | cambio di riferimento BCE alla data (festivi: ultimo giorno pubblicato) |
 
 Google Sheets: `=IMPORTDATA("https://<host>/api/v1/instruments/IT0005671273?format=csv")`
+
+## Cambi BCE
+
+I cambi di riferimento BCE dal 2012 stanno in `data/fx/ECB_REFERENCE/<VALUTA>.csv`, così come
+pubblicati (unità di valuta per 1 euro). Per aggiornarli, poi validare e sincronizzare:
+
+```bash
+python scripts/fetch_ecb_fx.py   # scarica il file storico ufficiale e aggiunge i giorni nuovi
+```
+
+Lo script si ferma senza scrivere nulla se un valore già salvato cambiasse o sparisse.
 
 Gli errori seguono RFC 7807 (`application/problem+json`). Senza `date` si usa la data odierna
 (ora italiana).

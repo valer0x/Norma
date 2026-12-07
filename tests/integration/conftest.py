@@ -25,7 +25,7 @@ def conn() -> Iterator[Any]:
         # Si parte da tabelle vuote; TRUNCATE è transazionale, il rollback finale lo annulla.
         connection.execute(
             "TRUNCATE sources, countries, reference_series, issuers, instruments, "
-            "list_coverage, countries_whitelist, tax_rules, coupon_schedules CASCADE"
+            "list_coverage, countries_whitelist, tax_rules, coupon_schedules, fx_rates CASCADE"
         )
         yield connection
     finally:
