@@ -105,7 +105,7 @@ def get_instrument(
         instrument_class=row["instrument_class"],
         issuer_type=row["issuer_type"],
         issuer_country=row["issuer_country"],
-        issuer_whitelisted=repo.is_whitelisted(conn, row["issuer_country"], on),
+        issuer_whitelisted=repo.list_status(conn, row["issuer_country"], "IT_WHITE_LIST", on),
         on=on,
     )
     rates: dict[str, RateOut] = {}

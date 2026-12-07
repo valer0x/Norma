@@ -1,0 +1,9 @@
+# Da quale data ciascuna lista di Stati (fiscal/countries_whitelist.csv) è ricostruita
+# per intero, decreto per decreto.
+#
+# Prima di known_from, o per una lista che qui non compare, l'API non sa se uno Stato
+# fosse in lista e lo dice ("non lo so"), invece di trattarlo come escluso: per un
+# titolo di Stato estero vorrebbe dire 26% al posto di 12,5%.
+#
+# Una lista si aggiunge qui solo quando lo storico è completo dalla data indicata.
+[]

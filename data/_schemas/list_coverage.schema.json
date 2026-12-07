@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Copertura di una lista di Stati",
+  "description": "Voce di data/fiscal/list_coverage.yaml: da quale data la lista è ricostruita per intero",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "list_code",
+    "known_from",
+    "source_id"
+  ],
+  "properties": {
+    "list_code": {
+      "enum": [
+        "IT_WHITE_LIST",
+        "IT_PRIVILEGED_TAX_DM_1999"
+      ]
+    },
+    "known_from": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{2,60}$"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    }
+  }
+}

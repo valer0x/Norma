@@ -227,6 +227,21 @@ CREATE INDEX ix_instruments_maturity ON instruments (maturity_date) WHERE instru
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
+-- Copertura delle liste: da quale data ciascuna lista è ricostruita per intero.
+-- Senza copertura, l'assenza di uno Stato non dimostra nulla: le query devono
+-- rispondere "non lo so" e non "fuori lista" (che vorrebbe dire aliquota piena).
+-- -----------------------------------------------------------------------------
+CREATE TABLE list_coverage (
+    list_code    text PRIMARY KEY
+                     CHECK (list_code IN ('IT_WHITE_LIST', 'IT_PRIVILEGED_TAX_DM_1999')),
+    known_from   date NOT NULL,
+    source_id    text NOT NULL REFERENCES sources,
+    notes        text,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    updated_at   timestamptz NOT NULL DEFAULT now()
+);
+
+-- -----------------------------------------------------------------------------
 -- Liste di Stati (White List ex D.M. 4/9/1996 e successivi aggiornamenti;
 -- list_code lascia spazio ad altre liste con effetti fiscali, es. gli Stati a
 -- fiscalità privilegiata del D.M. 4/5/1999, per i quali dal 2024 l'IVAFE è
@@ -439,7 +454,7 @@ DECLARE
 BEGIN
     FOREACH t IN ARRAY ARRAY[
         'sources', 'countries', 'reference_series', 'issuers', 'instruments',
-        'countries_whitelist', 'tax_rules', 'instrument_fiscal_attributes',
+        'list_coverage', 'countries_whitelist', 'tax_rules', 'instrument_fiscal_attributes',
         'coupon_schedules', 'reference_observations', 'fx_rates'
     ] LOOP
         EXECUTE format(
@@ -454,7 +469,8 @@ COMMIT;
 -- =============================================================================
 -- Esempi di query Time-Travel (riferimento per i repository dell'app)
 -- =============================================================================
--- Paese in White List alla data:
+-- Paese in White List alla data (prima controllare list_coverage.known_from <= data,
+-- altrimenti la risposta è "non lo so"):
 --   SELECT EXISTS (
 --     SELECT 1 FROM countries_whitelist
 --     WHERE country_code = 'DE' AND list_code = 'IT_WHITE_LIST'

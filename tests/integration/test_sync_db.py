@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ import pytest
 
 psycopg = pytest.importorskip("psycopg")
 
+from app.repositories import list_status  # noqa: E402
 from scripts.sync_db import TableResult, sync  # noqa: E402
 from scripts.validate_data import Dataset, load_and_validate, load_dataset  # noqa: E402
 
@@ -123,3 +125,25 @@ def test_database_rejects_overlap_even_without_validator(conn: Any, data_dir: Pa
     unvalidated = load_dataset(data_dir, [])
     with pytest.raises(psycopg.errors.ExclusionViolation):
         sync(conn, unvalidated)
+
+
+@pytest.mark.parametrize(
+    ("country", "day", "expected"),
+    [
+        ("DE", "2020-01-01", True),  # in lista
+        ("FR", "2020-01-01", False),  # lista coperta, Stato assente: fuori lista
+        ("DE", "1996-09-03", None),  # prima della copertura: non lo sappiamo
+    ],
+)
+def test_list_status_distinguishes_unknown_from_excluded(
+    conn: Any, data_dir: Path, country: str, day: str, expected: bool | None
+) -> None:
+    sync(conn, load(data_dir))
+    assert list_status(conn, country, "IT_WHITE_LIST", date.fromisoformat(day)) is expected
+
+
+def test_list_without_coverage_is_unknown(conn: Any, data_dir: Path) -> None:
+    (data_dir / "fiscal/list_coverage.yaml").write_text("[]\n", encoding="utf-8")
+    sync(conn, load(data_dir))
+    assert list_status(conn, "DE", "IT_WHITE_LIST", date(2020, 1, 1)) is True
+    assert list_status(conn, "FR", "IT_WHITE_LIST", date(2020, 1, 1)) is None

@@ -15,8 +15,10 @@ Formati e regole: `_schemas/` e `scripts/validate_data.py`.
 
 - **White List** (`fiscal/countries_whitelist.csv`, ancora vuota): il D.M. 23/3/2017 ha sostituito
   per intero l'elenco del D.M. 4/9/1996, ma per ricostruire lo storico servono le date di primo
-  inserimento di ciascuno Stato, che ancora mancano. Inserire uno Stato solo dal 2017 farebbe
-  risultare, con le query Time-Travel, che prima non fosse in lista.
+  inserimento di ciascuno Stato, che ancora mancano. Per questo `fiscal/list_coverage.yaml`
+  dichiara da quale data ogni lista è completa: prima di quella data (o finché la lista non
+  compare lì) l'API risponde "non lo so" per i titoli di Stati esteri, invece di applicare
+  l'aliquota ordinaria.
 - **BTP Italia**: cedole dipendenti dall'inflazione FOI, i cui importi non sono ancora caricati;
   manca il premio finale dell'1% della tranche retail.
 - **CCTeu IT0005652828**: cedola in corso (15/10/2026 - 15/04/2027) non ancora caricata.

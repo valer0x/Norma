@@ -185,6 +185,34 @@ def test_scd2_duplicate_version(data_dir: Path) -> None:
     assert any("duplicato" in i.message for i in found)
 
 
+# --- copertura delle liste -------------------------------------------------
+
+LIST_COVERAGE = "fiscal/list_coverage.yaml"
+
+
+def test_list_without_coverage_is_a_warning(data_dir: Path) -> None:
+    (data_dir / LIST_COVERAGE).write_text("[]\n", encoding="utf-8")
+    issues = validate(data_dir)
+    assert [i.level for i in issues] == ["warning"]
+    assert "senza voce in fiscal/list_coverage.yaml" in issues[0].message
+
+
+def test_list_coverage_needs_a_known_source(data_dir: Path) -> None:
+    replace(data_dir, LIST_COVERAGE, "TEST_SOURCE", "MISSING_SOURCE")
+    assert_single_error(data_dir, "MISSING_SOURCE", "non definito")
+
+
+def test_list_coverage_duplicate_list(data_dir: Path) -> None:
+    append(data_dir, LIST_COVERAGE, '- list_code: IT_WHITE_LIST\n  known_from: "2017-01-01"\n'
+           "  source_id: TEST_SOURCE\n")  # fmt: skip
+    assert_single_error(data_dir, "list_code duplicato")
+
+
+def test_list_coverage_impossible_date(data_dir: Path) -> None:
+    replace(data_dir, LIST_COVERAGE, "1996-09-04", "1996-09-31")
+    assert_single_error(data_dir, "known_from", "data inesistente")
+
+
 def test_rate_must_be_a_fraction(data_dir: Path) -> None:
     replace(data_dir, "fiscal/tax_rules.yaml", 'rate: "0.26"', 'rate: "26"')
     assert_single_error(data_dir, "fuori da [0, 1]")

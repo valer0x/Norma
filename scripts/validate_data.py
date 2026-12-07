@@ -189,6 +189,12 @@ DATASETS: tuple[DatasetSpec, ...] = (
         _load_csv,
     ),
     DatasetSpec(
+        "list_coverage",
+        "list_coverage",
+        lambda p: p == "fiscal/list_coverage.yaml",
+        _load_yaml_list,
+    ),
+    DatasetSpec(
         "countries_whitelist",
         "countries_whitelist",
         lambda p: p == "fiscal/countries_whitelist.csv",
@@ -309,6 +315,7 @@ def check_dates_parse(ds: Dataset) -> Iterator[Issue]:
         "payment_date",
         "record_date",
         "fixed_on",
+        "known_from",
     )
     for records in ds.tables.values():
         for r in records:
@@ -346,6 +353,7 @@ def check_uniqueness(ds: Dataset) -> Iterator[Issue]:
     yield from check_unique(ds.get("issuers"), lambda d: (d.get("issuer_code"),), "issuer_code")
     yield from check_unique(ds.get("issuers"), lambda d: (d.get("lei"),), "LEI")
     yield from check_unique(ds.get("instruments"), lambda d: (d.get("isin"),), "ISIN")
+    yield from check_unique(ds.get("list_coverage"), lambda d: (d.get("list_code"),), "list_code")
     yield from check_unique(
         ds.get("countries_whitelist"),
         lambda d: (d.get("country_code"), d.get("list_code"), d.get("valid_from")),
@@ -407,6 +415,7 @@ def check_references(ds: Dataset) -> Iterator[Issue]:
         ("instruments", "floating_series", series, "serie"),
         ("instruments", "inflation_series", series, "serie"),
         ("instruments", "fund_domicile", countries, "paese"),
+        ("list_coverage", "source_id", sources, "fonte"),
         ("countries_whitelist", "source_id", sources, "fonte"),
         ("countries_whitelist", "country_code", countries, "paese"),
         ("tax_rules", "source_id", sources, "fonte"),
@@ -459,6 +468,23 @@ def check_scd2(ds: Dataset) -> Iterator[Issue]:
                         f"({prev.file}:{prev.line}, {shown}); chiudere la precedente con "
                         f"valid_to = {cur_start}",
                     )
+
+
+def check_list_coverage(ds: Dataset) -> Iterator[Issue]:
+    """Una lista con Stati ma senza copertura non risponde mai: probabilmente una dimenticanza."""
+    covered = {r.data.get("list_code") for r in ds.get("list_coverage")}
+    reported: set[Any] = set()
+    for r in ds.get("countries_whitelist"):
+        list_code = r.data.get("list_code")
+        if list_code not in covered and list_code not in reported:
+            reported.add(list_code)
+            yield Issue(
+                r.file,
+                r.line,
+                f"lista {list_code!r} senza voce in fiscal/list_coverage.yaml: finché manca, "
+                "l'API risponde 'non lo so' per qualsiasi Stato",
+                level="warning",
+            )
 
 
 def check_tax_rules(ds: Dataset) -> Iterator[Issue]:
@@ -615,6 +641,7 @@ CHECKS: tuple[Callable[[Dataset], Iterator[Issue]], ...] = (
     check_identifiers,
     check_references,
     check_scd2,
+    check_list_coverage,
     check_tax_rules,
     check_issuers,
     check_instruments,

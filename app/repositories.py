@@ -25,17 +25,27 @@ def get_instrument(conn: Conn, isin: str) -> Row | None:
     ).fetchone()
 
 
-def is_whitelisted(conn: Conn, country: str | None, on: date) -> bool:
-    if country is None:
-        return False
+def list_status(conn: Conn, country: str | None, list_code: str, on: date) -> bool | None:
+    """Lo Stato è nella lista alla data? None = non lo sappiamo (lista non ricostruita).
+
+    L'assenza di una riga in countries_whitelist vale "fuori lista" solo se la lista
+    è coperta da list_coverage a quella data.
+    """
     row = conn.execute(
         """
-        SELECT 1 FROM countries_whitelist
-        WHERE country_code = %s AND list_code = 'IT_WHITE_LIST' AND validity @> %s::date
+        SELECT
+            EXISTS (SELECT 1 FROM list_coverage
+                    WHERE list_code = %(list)s AND known_from <= %(on)s::date) AS covered,
+            EXISTS (SELECT 1 FROM countries_whitelist
+                    WHERE country_code = %(country)s AND list_code = %(list)s
+                      AND validity @> %(on)s::date) AS listed
         """,
-        (country, on),
+        {"country": country, "list": list_code, "on": on},
     ).fetchone()
-    return row is not None
+    assert row is not None
+    if row["listed"]:
+        return True
+    return False if row["covered"] else None
 
 
 def get_regime_rates(conn: Conn, regime: str, on: date) -> list[Row]:

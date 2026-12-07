@@ -124,6 +124,10 @@ TABLES: tuple[TableSync, ...] = (
          C("source_id")),
     ),
     TableSync(
+        "list_coverage", "list_coverage", ("list_code",),
+        (C("list_code"), C("known_from", _date), C("source_id"), C("notes")),
+    ),
+    TableSync(
         "countries_whitelist", "countries_whitelist",
         ("country_code", "list_code", "valid_from"),
         (C("country_code"), C("list_code"), C("valid_from", _date), C("valid_to", _date),

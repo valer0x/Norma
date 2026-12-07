@@ -8,7 +8,7 @@ from app.domain.tax_engine import REDUCED_GOVT, STANDARD, classify_capital_incom
 def classify(
     issuer_type: str,
     country: str | None,
-    whitelisted: bool = False,
+    whitelisted: bool | None = False,
     on: date = date(2025, 1, 1),
     instrument_class: str = "BOND",
 ) -> str | None:
@@ -43,6 +43,24 @@ def test_foreign_government_bond_depends_on_white_list() -> None:
 )
 def test_white_list_sub_sovereign_reduced_only_from_july_2014(on: date, expected: str) -> None:
     assert classify("SUB_SOVEREIGN", "DE", whitelisted=True, on=on) == expected
+
+
+@pytest.mark.parametrize("issuer_type", ["SOVEREIGN", "SUB_SOVEREIGN"])
+def test_unknown_white_list_status_gives_no_regime(issuer_type: str) -> None:
+    """Lista non ricostruita alla data: niente 26% per default, si dice che non si sa."""
+    result = classify_capital_income(
+        instrument_class="BOND",
+        issuer_type=issuer_type,
+        issuer_country="DE",
+        issuer_whitelisted=None,
+        on=date(2020, 1, 1),
+    )
+    assert result.regime is None
+    assert "non ancora ricostruita" in result.reason
+
+
+def test_italian_bonds_do_not_need_the_white_list() -> None:
+    assert classify("SOVEREIGN", "IT", whitelisted=None) == REDUCED_GOVT
 
 
 def test_non_white_list_sub_sovereign_is_standard() -> None:

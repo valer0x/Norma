@@ -21,6 +21,11 @@ STANDARD = "STANDARD"
 # degli Stati White List (D.L. 66/2014, art. 3, c. 2, lett. b).
 SUB_SOVEREIGN_REDUCED_FROM = date(2014, 7, 1)
 
+WHITE_LIST_UNKNOWN = (
+    "White List non ancora ricostruita per questa data: impossibile dire se lo Stato "
+    "fosse in lista (12,5%) o no (aliquota ordinaria)"
+)
+
 
 @dataclass(frozen=True)
 class Classification:
@@ -33,20 +38,25 @@ def classify_capital_income(
     instrument_class: str,
     issuer_type: str,
     issuer_country: str | None,
-    issuer_whitelisted: bool,
+    issuer_whitelisted: bool | None,
     on: date,
 ) -> Classification:
+    """issuer_whitelisted: None se la White List non è ricostruita alla data."""
     if instrument_class != "BOND":
         return Classification(None, f"regime fiscale per {instrument_class} non ancora supportato")
 
     if issuer_type == "SOVEREIGN":
         if issuer_country == "IT":
             return Classification(REDUCED_GOVT, "titolo di Stato italiano")
+        if issuer_whitelisted is None:
+            return Classification(None, WHITE_LIST_UNKNOWN)
         if issuer_whitelisted:
             return Classification(REDUCED_GOVT, "titolo di uno Stato in White List alla data")
         return Classification(STANDARD, "titolo di uno Stato non in White List alla data")
 
     if issuer_type == "SUB_SOVEREIGN" and issuer_country != "IT":
+        if issuer_whitelisted is None:
+            return Classification(None, WHITE_LIST_UNKNOWN)
         if not issuer_whitelisted:
             return Classification(STANDARD, "ente territoriale di uno Stato non in White List")
         if on >= SUB_SOVEREIGN_REDUCED_FROM:
