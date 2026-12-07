@@ -15,6 +15,7 @@ def get_instrument(conn: Conn, isin: str) -> Row | None:
     return conn.execute(
         """
         SELECT i.*, s.issuer_code, s.name AS issuer_name, s.issuer_type,
+               s.is_intl_org_ratified_it,
                s.country_code AS issuer_country, src.url AS source_url
         FROM instruments i
         JOIN issuers s USING (issuer_id)

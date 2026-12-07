@@ -21,6 +21,16 @@ STANDARD = "STANDARD"
 # degli Stati White List (D.L. 66/2014, art. 3, c. 2, lett. b).
 SUB_SOVEREIGN_REDUCED_FROM = date(2014, 7, 1)
 
+# I titoli di organismi internazionali costituiti con accordi resi esecutivi in Italia
+# sono equiparati a tutti gli effetti fiscali ai titoli dello Stato italiano: D.Lgs.
+# 461/1997, art. 12, c. 13-bis (fino al 31/12/2026), poi art. 46, c. 4, del nuovo TUIR
+# (D.Lgs. 117/2026), con lo stesso testo. Circ. AdE 11/E/2012, par. 2.1.
+INTL_ORG_EQUIVALENT = (
+    "organismo internazionale costituito con accordo reso esecutivo in Italia: titoli "
+    "equiparati ai titoli di Stato italiani (D.Lgs. 461/1997, art. 12, c. 13-bis; "
+    "dal 2027 TUIR art. 46, c. 4)"
+)
+
 WHITE_LIST_UNKNOWN = (
     "White List non ancora ricostruita per questa data: impossibile dire se lo Stato "
     "fosse in lista (12,5%) o no (aliquota ordinaria)"
@@ -40,8 +50,13 @@ def classify_capital_income(
     issuer_country: str | None,
     issuer_whitelisted: bool | None,
     on: date,
+    issuer_intl_org_ratified_it: bool = False,
 ) -> Classification:
-    """issuer_whitelisted: None se la White List non è ricostruita alla data."""
+    """issuer_whitelisted: None se la White List non è ricostruita alla data.
+
+    issuer_intl_org_ratified_it: organismo internazionale costituito con un accordo
+    reso esecutivo in Italia (verificato sulla fonte dell'emittente).
+    """
     if instrument_class != "BOND":
         return Classification(None, f"regime fiscale per {instrument_class} non ancora supportato")
 
@@ -65,6 +80,15 @@ def classify_capital_income(
             )
         return Classification(
             STANDARD, "ente territoriale di uno Stato White List, prima del 1/7/2014"
+        )
+
+    if issuer_type == "SUPRANATIONAL":
+        if issuer_intl_org_ratified_it:
+            return Classification(REDUCED_GOVT, INTL_ORG_EQUIVALENT)
+        return Classification(
+            None,
+            "organismo sovranazionale: non ancora verificato che l'accordo istitutivo sia "
+            "reso esecutivo in Italia (condizione per l'equiparazione ai titoli di Stato)",
         )
 
     if issuer_type in ("CORPORATE", "FINANCIAL"):

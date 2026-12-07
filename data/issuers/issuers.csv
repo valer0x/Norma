@@ -1,2 +1,6 @@
 issuer_code,lei,name,issuer_type,country_code,is_intl_org_ratified_it,source_id
 IT_REPUBBLICA,,Repubblica Italiana (Ministero dell'Economia e delle Finanze),SOVEREIGN,IT,false,MEF_ASTA_BTP5_2025_09_26
+DE_BUND,529900AQBND3S6YJLY83,Bundesrepublik Deutschland (Finanzagentur),SOVEREIGN,DE,false,FINANZAGENTUR_DE000BU2Z031
+ES_REINO,,Reino de España (Tesoro Público),SOVEREIGN,ES,false,BDE_COMUNICACION_26_2025
+EIB,5493006YXS1U5GIHE750,European Investment Bank (Banca europea per gli investimenti),SUPRANATIONAL,,true,ADE_CIRC_11E_2012
+IBRD,ZTMSNXROF84AHWJNKQ93,International Bank for Reconstruction and Development (Banca mondiale),SUPRANATIONAL,,true,ADE_CIRC_11E_2012

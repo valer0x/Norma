@@ -1,0 +1,4 @@
+isin,name,instrument_class,product_line,issuer_code,currency,status,issue_date,maturity_date,is_perpetual,coupon_type,coupon_frequency,day_count,min_denomination,floating_series,floating_spread,inflation_series,fund_domicile,source_id
+DE000BU2Z031,Bund 2.60% 15/08/2034,BOND,BUND,DE_BUND,EUR,ACTIVE,2024-07-03,2034-08-15,false,FIXED,1,ACT/ACT_ICMA,,,,,,FINANZAGENTUR_DE000BU2Z031
+DE000BU2Z056,Bund 2.60% 15/08/2035,BOND,BUND,DE_BUND,EUR,ACTIVE,2025-07-02,2035-08-15,false,FIXED,1,ACT/ACT_ICMA,,,,,,FINANZAGENTUR_DE000BU2Z056
+ES0000012P33,Obligaciones del Estado 3.20% 31/10/2035,BOND,OBLIGACIONES,ES_REINO,EUR,ACTIVE,2025-06-04,2035-10-31,false,FIXED,1,,,,,,,BDE_COMUNICACION_26_2025

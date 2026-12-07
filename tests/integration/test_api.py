@@ -171,3 +171,20 @@ def test_fx_rate_csv(client: TestClient) -> None:
         "/api/v1/fx/USD", params={"date": "2026-01-03", "format": "csv", "header": "false"}
     )
     assert response.text.strip() == "USD,2026-01-03,2026-01-02,1.1721"
+
+
+# --- titoli esteri ------------------------------------------------------------
+
+
+def test_foreign_government_bond_without_white_list_coverage(client: TestClient) -> None:
+    """Finché la White List non è ricostruita, niente aliquota indovinata."""
+    body = client.get("/api/v1/instruments/DE000BU2Z031", params={"date": "2026-06-15"}).json()
+    assert body["issuer"] == {
+        "code": "DE_BUND",
+        "name": "Bundesrepublik Deutschland (Finanzagentur)",
+        "type": "SOVEREIGN",
+        "country": "DE",
+    }
+    assert body["tax"]["regime"] is None
+    assert "non ancora ricostruita" in body["tax"]["reason"]
+    assert body["tax"]["capital_income"] is None

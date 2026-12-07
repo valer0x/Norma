@@ -95,3 +95,18 @@ def test_unverified_cases_return_no_regime(
     )
     assert result.regime is None
     assert "non ancora" in result.reason
+
+
+@pytest.mark.parametrize("on", [date(2012, 1, 1), date(2026, 12, 31), date(2027, 1, 1)])
+def test_ratified_international_organisation_is_reduced(on: date) -> None:
+    """Equiparati ai titoli di Stato: D.Lgs. 461/1997 art. 12 c. 13-bis, dal 2027 TUIR art. 46."""
+    result = classify_capital_income(
+        instrument_class="BOND",
+        issuer_type="SUPRANATIONAL",
+        issuer_country=None,
+        issuer_whitelisted=None,  # la White List non conta per gli organismi internazionali
+        on=on,
+        issuer_intl_org_ratified_it=True,
+    )
+    assert result.regime == REDUCED_GOVT
+    assert "13-bis" in result.reason

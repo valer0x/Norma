@@ -19,6 +19,12 @@ Formati e regole: `_schemas/` e `scripts/validate_data.py`.
   dichiara da quale data ogni lista è completa: prima di quella data (o finché la lista non
   compare lì) l'API risponde "non lo so" per i titoli di Stati esteri, invece di applicare
   l'aliquota ordinaria.
+- **Titoli di Stato esteri** (`instruments/govt_foreign/`): solo anagrafica, niente calendari
+  cedolari. Francia assente: i dati AFT non sono ancora stati verificati sulla fonte. Per la
+  Spagna GLEIF non ha un LEI dello Stato emittente (solo del Tesoro come ufficio) e la convenzione
+  di calcolo dei giorni non è dichiarata esplicitamente: entrambi lasciati vuoti.
+- **Organismi sovranazionali**: BEI e Banca mondiale sono nell'elenco della Circ. AdE 11/E/2012,
+  par. 2.1. MES (ESM) e EFSF non sono in quell'elenco: non ancora inseriti.
 - **BTP Italia**: cedole dipendenti dall'inflazione FOI, i cui importi non sono ancora caricati;
   manca il premio finale dell'1% della tranche retail.
 - **CCTeu IT0005652828**: cedola in corso (15/10/2026 - 15/04/2027) non ancora caricata.

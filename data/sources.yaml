@@ -27,11 +27,31 @@
     Tariffa parte I art. 9 (bollo) e art. 168 (IVAFE). Applicazione dal 1-1-2027
     (rinvio disposto dal D.L. 200/2025).
 
+- source_id: NORMATTIVA_DLGS_461_1997_ART12
+  publisher: NORMATTIVA
+  title: D.Lgs. 21 novembre 1997, n. 461, art. 12 (titoli di organismi internazionali equiparati ai titoli di Stato)
+  legal_ref: D.Lgs. 461/1997, art. 12, comma 13-bis
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1997-11-21;461~art12!vig=2026-12-01
+  notes: >-
+    Comma 13-bis in vigore fino al 31-12-2026, abrogato dal D.Lgs. 117/2026 (art. 376,
+    lett. dd) che ne riprende il testo nell'art. 46, comma 4, del nuovo TUIR.
+
+- source_id: DLGS_117_2026_TUIR
+  publisher: GAZZETTA_UFFICIALE
+  title: D.Lgs. 19 giugno 2026, n. 117 - nuovo testo unico delle imposte sui redditi
+  legal_ref: D.Lgs. 117/2026 (G.U. n. 152 del 3-7-2026, S.O. n. 26/L)
+  url: https://www.normattiva.it/eli/id/2026/07/03/26G00131/CONSOLIDATED
+  published_on: "2026-07-03"
+  notes: Applicazione dal 1-1-2027 (art. 377). Art. 46, c. 4 riprende l'art. 12, c. 13-bis, D.Lgs. 461/1997.
+
 - source_id: ADE_CIRC_11E_2012
   publisher: AGENZIA_ENTRATE
   title: Circolare n. 11/E del 28 marzo 2012 - Riforma della tassazione delle rendite finanziarie
   url: https://www.agenziaentrate.gov.it/portale/documents/20143/299598/Circolare+11+28032012_Circolare+riforma+rendite+modificata+_2_.pdf/e0f1413a-2c50-25f3-8f3e-55429495fa48
   published_on: "2012-03-28"
+  notes: >-
+    Par. 2.1: elenco non esaustivo degli organismi internazionali i cui titoli sono
+    equiparati ai titoli di Stato (tra gli altri BEI e BIRS/Banca mondiale).
 
 - source_id: ADE_CIRC_12E_2013
   publisher: AGENZIA_ENTRATE
@@ -81,6 +101,27 @@
   publisher: MEF
   title: CCTeu - tabella cedole al 30/09/2026
   url: https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/cedole_cct_e_ccteu/CCT-eu-coupons-as-30.09.2026.pdf
+
+# --- Titoli di Stato esteri --------------------------------------------------
+- source_id: FINANZAGENTUR_DE000BU2Z031
+  publisher: FINANZAGENTUR
+  title: Bund 2,60% 2024 (2034) - scheda del titolo DE000BU2Z031
+  url: https://www.deutsche-finanzagentur.de/en/federal-securities/factsheet/isin/DE000BU2Z031
+  notes: Prima cedola lunga (godimento dal 5-7-2024, pagamento 15-8-2025). LEI dell'emittente da GLEIF.
+
+- source_id: FINANZAGENTUR_DE000BU2Z056
+  publisher: FINANZAGENTUR
+  title: Bund 2,60% 2025 (2035) - scheda del titolo DE000BU2Z056
+  url: https://www.deutsche-finanzagentur.de/en/federal-securities/factsheet/isin/DE000BU2Z056
+  notes: Prima cedola lunga (godimento dal 4-7-2025, pagamento 15-8-2026).
+
+- source_id: BDE_COMUNICACION_26_2025
+  publisher: BANCO_DE_ESPANA
+  title: Comunicación 26/25 - Obligaciones del Estado a 10 años al 3,20% (ES0000012P33)
+  url: https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/comunicaciones/2025/Comu2526.pdf
+  notes: >-
+    Emissione sindacata del 4-6-2025 (Orden ECM/538/2025); cedola annuale al 31 ottobre,
+    prima cedola corta. Titoli in circolazione: https://www.tesoro.es/deuda-publica/valores-del-tesoro/valores-en-circulacion
 
 # --- Cambi ------------------------------------------------------------------
 - source_id: ECB_EXR
