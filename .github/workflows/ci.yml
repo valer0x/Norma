@@ -88,5 +88,15 @@ jobs:
             ASSERT EXISTS (SELECT 1 FROM countries_whitelist
                 WHERE country_code = 'PA' AND list_code = 'IT_PRIVILEGED_TAX_DM_1999'
                   AND validity @> DATE '2025-12-31'), 'PA non nell''elenco nel 2025';
+            -- White List: Germania dal 1996; Armenia fuori dal 2001 al 2016, poi di nuovo dentro
+            ASSERT EXISTS (SELECT 1 FROM countries_whitelist
+                WHERE country_code = 'DE' AND list_code = 'IT_WHITE_LIST'
+                  AND validity @> DATE '2020-01-01'), 'DE non in White List nel 2020';
+            ASSERT NOT EXISTS (SELECT 1 FROM countries_whitelist
+                WHERE country_code = 'AM' AND list_code = 'IT_WHITE_LIST'
+                  AND validity @> DATE '2010-01-01'), 'AM in White List nel 2010';
+            ASSERT EXISTS (SELECT 1 FROM countries_whitelist
+                WHERE country_code = 'AM' AND list_code = 'IT_WHITE_LIST'
+                  AND validity @> DATE '2017-01-01'), 'AM non in White List nel 2017';
           END $$;
           SQL

@@ -176,8 +176,7 @@ def test_fx_rate_csv(client: TestClient) -> None:
 # --- titoli esteri ------------------------------------------------------------
 
 
-def test_foreign_government_bond_without_white_list_coverage(client: TestClient) -> None:
-    """Finché la White List non è ricostruita, niente aliquota indovinata."""
+def test_white_list_government_bond_is_reduced(client: TestClient) -> None:
     body = client.get("/api/v1/instruments/DE000BU2Z031", params={"date": "2026-06-15"}).json()
     assert body["issuer"] == {
         "code": "DE_BUND",
@@ -185,9 +184,21 @@ def test_foreign_government_bond_without_white_list_coverage(client: TestClient)
         "type": "SOVEREIGN",
         "country": "DE",
     }
+    assert body["tax"]["regime"] == "REDUCED_GOVT"
+    assert "White List" in body["tax"]["reason"]
+    assert body["tax"]["capital_income"]["rate"] == "0.125"
+
+
+def test_spanish_bond_is_reduced(client: TestClient) -> None:
+    body = client.get("/api/v1/instruments/ES0000012P33", params={"date": "2026-01-15"}).json()
+    assert body["tax"]["regime"] == "REDUCED_GOVT"
+
+
+def test_before_the_white_list_existed_the_answer_is_unknown(client: TestClient) -> None:
+    """Prima del D.M. 4/9/1996 (G.U. 19/9/1996) la lista non è ricostruita: niente risposta."""
+    body = client.get("/api/v1/instruments/DE000BU2Z031", params={"date": "1996-09-18"}).json()
     assert body["tax"]["regime"] is None
     assert "non ancora ricostruita" in body["tax"]["reason"]
-    assert body["tax"]["capital_income"] is None
 
 
 # --- IVAFE (cambi medi mensili Banca d'Italia, elenco D.M. 4/5/1999) ----------

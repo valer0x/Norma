@@ -152,8 +152,8 @@
 
 - source_id: GU_DM_2010_07_27
   publisher: GAZZETTA_UFFICIALE
-  title: D.M. 27 luglio 2010 - eliminazione di Cipro e Malta dall'elenco del D.M. 4/5/1999
-  legal_ref: D.M. 27/7/2010, art. 2, c. 1 (G.U. n. 180 del 4-8-2010)
+  title: D.M. 27 luglio 2010 - Cipro e Lettonia nella White List (art. 1); Cipro e Malta fuori dall'elenco del D.M. 4/5/1999 (art. 2)
+  legal_ref: D.M. 27/7/2010 (G.U. n. 180 del 4-8-2010)
   url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2010-08-04&atto.codiceRedazionale=10A09406
   published_on: "2010-08-04"
   notes: Nessuna data di efficacia esplicita; si assume la pubblicazione in G.U.
@@ -207,3 +207,87 @@
     Sono i valori ripresi ogni mese dal provvedimento dell'Agenzia delle Entrate
     "Accertamento delle medie dei cambi delle valute estere" (art. 110, c. 9, TUIR),
     usato per il quadro RW e l'IVAFE. Scaricati da scripts/fetch_bdi_fx.py.
+
+# --- White List (art. 11, c. 4, lett. c, D.Lgs. 239/1996) ---------------------
+# Nessun decreto indica una data di efficacia: si usa la pubblicazione in G.U.
+- source_id: GU_DM_1996_09_04
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 4 settembre 1996 - White List, elenco originario degli Stati che consentono un adeguato scambio di informazioni
+  legal_ref: D.M. 4 settembre 1996 (G.U. n. 220 del 19-9-1996)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=1996-09-19&atto.codiceRedazionale=096A5962
+  published_on: "1996-09-19"
+- source_id: GU_DM_1998_03_25
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 25 marzo 1998 - White List, inserimento degli Emirati Arabi Uniti
+  legal_ref: D.M. 25 marzo 1998 (G.U. n. 88 del 16-4-1998)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=1998-04-16&atto.codiceRedazionale=098A3137
+  published_on: "1998-04-16"
+- source_id: GU_DM_1998_12_16
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 16 dicembre 1998 - White List, inserimento di Israele
+  legal_ref: D.M. 16 dicembre 1998 (G.U. n. 25 del 1-2-1999)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=1999-02-01&atto.codiceRedazionale=099A0646
+  published_on: "1999-02-01"
+- source_id: GU_DM_1999_06_17
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 17 giugno 1999 - White List, inserimento di Sud Africa e Vietnam
+  legal_ref: D.M. 17 giugno 1999 (G.U. n. 174 del 27-7-1999)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=1999-07-27&atto.codiceRedazionale=099A6333
+  published_on: "1999-07-27"
+- source_id: GU_DM_1999_12_20
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 20 dicembre 1999 - White List, inserimento della Lituania
+  legal_ref: D.M. 20 dicembre 1999 (G.U. n. 38 del 16-2-2000)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2000-02-16&atto.codiceRedazionale=000A1686
+  published_on: "2000-02-16"
+- source_id: GU_DM_2000_10_05
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 5 ottobre 2000 - White List, inserimento di Albania, Bangladesh ed Estonia
+  legal_ref: D.M. 5 ottobre 2000 (G.U. n. 249 del 24-10-2000)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2000-10-24&atto.codiceRedazionale=00A13473
+  published_on: "2000-10-24"
+- source_id: GU_DM_2000_12_14
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 14 dicembre 2000 - White List, eliminazione di sette Stati dell'ex URSS
+  legal_ref: D.M. 14 dicembre 2000 (G.U. n. 19 del 24-1-2001)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2001-01-24&atto.codiceRedazionale=001A0604
+  published_on: "2001-01-24"
+- source_id: GU_DM_2013_01_11
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 11 gennaio 2013 - White List, inserimento dell'Islanda
+  legal_ref: D.M. 11 gennaio 2013 (G.U. n. 21 del 25-1-2013)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2013-01-25&atto.codiceRedazionale=13A00537
+  published_on: "2013-01-25"
+- source_id: GU_DM_2014_10_24
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 24 ottobre 2014 - White List, inserimento del Qatar
+  legal_ref: D.M. 24 ottobre 2014 (G.U. n. 267 del 17-11-2014)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2014-11-17&atto.codiceRedazionale=14A08850
+  published_on: "2014-11-17"
+- source_id: GU_DM_2014_12_29
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 29 dicembre 2014 - White List, inserimento di San Marino
+  legal_ref: D.M. 29 dicembre 2014 (G.U. n. 6 del 9-1-2015)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2015-01-09&atto.codiceRedazionale=15A00053
+  published_on: "2015-01-09"
+- source_id: GU_DM_2016_08_09
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 9 agosto 2016 - White List, sostituzione dell'elenco (123 voci, 51 nuove giurisdizioni)
+  legal_ref: D.M. 9 agosto 2016 (G.U. n. 195 del 22-8-2016)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2016-08-22&atto.codiceRedazionale=16A06123
+  published_on: "2016-08-22"
+- source_id: GU_DM_2017_03_23
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 23 marzo 2017 - White List, seconda revisione semestrale con sostituzione dell'elenco (134 voci)
+  legal_ref: D.M. 23 marzo 2017 (G.U. n. 78 del 3-4-2017)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2017-04-03&atto.codiceRedazionale=17A02402
+  published_on: "2017-04-03"
+- source_id: DLGS_147_2015_ART10
+  publisher: GAZZETTA_UFFICIALE
+  title: D.Lgs. 14 settembre 2015, n. 147, art. 10 - rinvii alla lista dell'art. 168-bis TUIR
+  legal_ref: D.Lgs. 147/2015, art. 10, c. 3 (G.U. n. 220 del 22-9-2015)
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2015-09-14;147~art10
+  published_on: "2015-09-22"
+  notes: >-
+    Il decreto dell'art. 168-bis TUIR, citato da D.L. 138/2011 e D.L. 66/2014 per l'aliquota
+    del 12,5%, non è mai stato emanato: i rinvii valgono per la lista del D.Lgs. 239/1996.

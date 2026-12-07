@@ -13,3 +13,10 @@
   notes: >-
     Elenco originario del D.M. 4/5/1999 più le tre modifiche pubblicate in G.U. (2010,
     2014, 2023). Modifiche successive al maggio 2026 non ancora verificate.
+
+- list_code: IT_WHITE_LIST
+  known_from: "1996-09-19"
+  source_id: GU_DM_1996_09_04
+  notes: >-
+    D.M. 4/9/1996 e i dodici decreti successivi fino al D.M. 23/3/2017, tutti letti in G.U.;
+    nessuna modifica pubblicata dopo il 2017 (verifica sui titoli della G.U. fino al 5/12/2026).

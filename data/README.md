@@ -13,12 +13,15 @@ Formati e regole: `_schemas/` e `scripts/validate_data.py`.
 
 ## Lacune note (da colmare solo con fonti verificate)
 
-- **White List** (`fiscal/countries_whitelist.csv`, ancora vuota): il D.M. 23/3/2017 ha sostituito
-  per intero l'elenco del D.M. 4/9/1996, ma per ricostruire lo storico servono le date di primo
-  inserimento di ciascuno Stato, che ancora mancano. Per questo `fiscal/list_coverage.yaml`
-  dichiara da quale data ogni lista è completa: prima di quella data (o finché la lista non
-  compare lì) l'API risponde "non lo so" per i titoli di Stati esteri, invece di applicare
-  l'aliquota ordinaria.
+- **White List** (`fiscal/countries_whitelist.csv`): ricostruita dal D.M. 4/9/1996 (G.U. 19/9/1996)
+  con i dodici decreti successivi fino al D.M. 23/3/2017, tutti letti in G.U. Punti aperti:
+  - nessun decreto indica una data di efficacia: si usa quella di pubblicazione in G.U.;
+  - "Jugoslavia" (1996-2016) resta YU: non è stabilito se coprisse Serbia e Montenegro, che
+    quindi prima del 22/8/2016 risultano fuori lista;
+  - Alderney e Herm sono dentro GG (Guernsey), perché non hanno un codice ISO proprio;
+  - nessuna modifica trovata dopo il 2017, cercando nei titoli della G.U. fino al 5/12/2026.
+  `fiscal/list_coverage.yaml` dichiara da quale data ogni lista è completa: prima di quella data
+  l'API risponde "non lo so" invece di applicare l'aliquota ordinaria.
 - **Titoli di Stato esteri** (`instruments/govt_foreign/`): solo anagrafica, niente calendari
   cedolari. Francia assente: i dati AFT non sono ancora stati verificati sulla fonte. Per la
   Spagna GLEIF non ha un LEI dello Stato emittente (solo del Tesoro come ufficio) e la convenzione
