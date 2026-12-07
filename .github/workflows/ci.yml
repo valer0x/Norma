@@ -77,5 +77,16 @@ jobs:
             SELECT units_per_eur INTO r
               FROM fx_rate_as_of('USD', 'ECB_REFERENCE', DATE '2026-01-03');
             ASSERT r = 1.1721, format('USD 2026-01-03: atteso 1.1721, ottenuto %s', r);
+            -- Media mensile Banca d'Italia di dicembre 2025 (provvedimento AdE): 1,1709
+            SELECT units_per_eur INTO r FROM fx_rates
+             WHERE currency = 'USD' AND rate_type = 'BDI_MONTHLY_AVG' AND rate_date = '2025-12-01';
+            ASSERT r = 1.1709, format('USD media 12/2025: atteso 1.1709, ottenuto %s', r);
+            -- Svizzera fuori dall'elenco D.M. 4/5/1999 dal 2024, Panama ancora dentro
+            ASSERT NOT EXISTS (SELECT 1 FROM countries_whitelist
+                WHERE country_code = 'CH' AND list_code = 'IT_PRIVILEGED_TAX_DM_1999'
+                  AND validity @> DATE '2024-12-31'), 'CH ancora nell''elenco nel 2024';
+            ASSERT EXISTS (SELECT 1 FROM countries_whitelist
+                WHERE country_code = 'PA' AND list_code = 'IT_PRIVILEGED_TAX_DM_1999'
+                  AND validity @> DATE '2025-12-31'), 'PA non nell''elenco nel 2025';
           END $$;
           SQL

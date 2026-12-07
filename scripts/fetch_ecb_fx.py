@@ -89,12 +89,12 @@ def read_existing(path: Path) -> Series:
         return {row["rate_date"]: row["units_per_eur"] for row in csv.DictReader(f)}
 
 
-def render(points: Series) -> str:
+def render(points: Series, source_id: str = SOURCE_ID) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(HEADER)
     for day in sorted(points):
-        writer.writerow((day, points[day], SOURCE_ID))
+        writer.writerow((day, points[day], source_id))
     return buffer.getvalue()
 
 
@@ -109,24 +109,37 @@ def conflicts(old: Series, new: Series) -> list[str]:
     return problems
 
 
-def update(data_dir: Path, history: dict[str, Series], *, force: bool = False) -> dict[str, int]:
-    """Scrive i file delle valute configurate; restituisce i giorni aggiunti per valuta."""
-    target = data_dir / "fx" / RATE_TYPE
+def update(
+    data_dir: Path,
+    history: dict[str, Series],
+    *,
+    force: bool = False,
+    rate_type: str = RATE_TYPE,
+    source_id: str = SOURCE_ID,
+    currencies: tuple[str, ...] = CURRENCIES,
+    keep_existing: bool = False,
+) -> dict[str, int]:
+    """Scrive i file delle valute configurate; restituisce i punti aggiunti per valuta.
+
+    keep_existing: la fonte ha mandato solo i punti nuovi; quelli già salvati restano.
+    """
+    target = data_dir / "fx" / rate_type
     target.mkdir(parents=True, exist_ok=True)
-    missing = [c for c in CURRENCIES if c not in history]
+    missing = [c for c in currencies if c not in history]
     if missing:
         raise FetchError(f"valute assenti dalla fonte: {missing}")
 
     # Prima si controlla tutto, poi si scrive: o tutte le valute o nessuna.
     planned: dict[Path, tuple[str, int]] = {}
-    for currency in CURRENCIES:
+    for currency in currencies:
         path = target / f"{currency}.csv"
-        old, new = read_existing(path), history[currency]
+        old = read_existing(path)
+        new = {**old, **history[currency]} if keep_existing else history[currency]
         problems = conflicts(old, new)
         if problems and not force:
             shown = "; ".join(problems[:5])
             raise FetchError(f"{currency}: {len(problems)} differenze con i dati salvati ({shown})")
-        planned[path] = (render(new), len(new.keys() - old.keys()))
+        planned[path] = (render(new, source_id), len(new.keys() - old.keys()))
 
     added: dict[str, int] = {}
     for path, (content, new_days) in planned.items():

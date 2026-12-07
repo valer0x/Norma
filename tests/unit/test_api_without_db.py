@@ -81,3 +81,21 @@ def test_fx_rate_in_the_future(client: TestClient) -> None:
     response = client.get("/api/v1/fx/USD", params={"date": "2999-01-01"})
     assert response.status_code == 422
     assert response.json()["type"] == "urn:norma:problem:date-in-future"
+
+
+@pytest.mark.parametrize(
+    ("params", "status", "problem"),
+    [
+        ({"value": "1000", "country": "CW", "year": 2025}, 422, "privileged-status-unknown"),
+        ({"value": "1000", "country": "US", "year": 2025, "held_to": "2024-12-31"}, 422,
+         "invalid-holding-period"),
+        ({"value": "1000", "country": "US", "year": 2012}, 422, "invalid-parameter"),
+        ({"value": "1000", "country": "US", "year": 2025, "share": "2"}, 422, "invalid-parameter"),
+    ],
+)  # fmt: skip
+def test_ivafe_input_errors(
+    client: TestClient, params: dict[str, object], status: int, problem: str
+) -> None:
+    response = client.get("/api/v1/ivafe", params=params)
+    assert response.status_code == status
+    assert response.json()["type"].endswith(problem)

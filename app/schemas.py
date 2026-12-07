@@ -105,3 +105,31 @@ class FxRateOut(BaseModel):
         "Controvalore in euro = importo in valuta / units_per_eur"
     )
     source_url: str | None
+
+
+class IvafeFxOut(BaseModel):
+    currency: str
+    month: date = Field(description="Primo giorno del mese della media usata")
+    units_per_eur: Decimal = Field(description="Media mensile Banca d'Italia, unità per 1 euro")
+    source_url: str | None
+
+
+class IvafeOut(BaseModel):
+    year: int
+    country: str = Field(description="Stato in cui il prodotto è detenuto")
+    privileged_tax_state: bool = Field(
+        description="Stato nell'elenco del D.M. 4/5/1999 alla fine della detenzione"
+    )
+    held_from: date
+    held_to: date
+    days: int = Field(description="Giorni di detenzione, primo e ultimo compresi")
+    year_days: int
+    share: Decimal = Field(description="Quota di possesso (1 = 100%)")
+    value: Decimal = Field(description="Valore di mercato in valuta, come indicato")
+    fx: IvafeFxOut | None = Field(description="null per valori già in euro")
+    value_eur: Decimal
+    taxable_eur: Decimal = Field(description="Controvalore per quota e giorni")
+    rate: RateOut
+    tax: Decimal = Field(description="IVAFE al centesimo")
+    tax_rounded: Decimal = Field(description="IVAFE arrotondata all'euro, come in dichiarazione")
+    notes: list[str]

@@ -188,3 +188,55 @@ def test_foreign_government_bond_without_white_list_coverage(client: TestClient)
     assert body["tax"]["regime"] is None
     assert "non ancora ricostruita" in body["tax"]["reason"]
     assert body["tax"]["capital_income"] is None
+
+
+# --- IVAFE (cambi medi mensili Banca d'Italia, elenco D.M. 4/5/1999) ----------
+
+
+def ivafe(client: TestClient, **params: object) -> dict[str, Any]:
+    response = client.get("/api/v1/ivafe", params=params)
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def test_ivafe_full_year_in_dollars(client: TestClient) -> None:
+    # 11.709 USD al 31/12/2025, media di dicembre 2025 = 1,1709 -> 10.000 euro al 2 per mille
+    body = ivafe(client, value="11709", currency="USD", country="US", year=2025)
+    assert body["fx"]["month"] == "2025-12-01"
+    assert body["fx"]["units_per_eur"] == "1.1709"
+    assert body["value_eur"] == "10000.00"
+    assert body["privileged_tax_state"] is False
+    assert body["rate"]["rate"] == "0.002"
+    assert (body["tax"], body["tax_rounded"]) == ("20.00", "20")
+
+
+def test_ivafe_privileged_state_from_2024(client: TestClient) -> None:
+    body = ivafe(client, value="10000", country="PA", year=2025)
+    assert body["privileged_tax_state"] is True
+    assert body["rate"]["rate"] == "0.004"
+    assert body["tax"] == "40.00"
+    # Prima del 2024 il 4 per mille non esisteva: aliquota ordinaria
+    assert ivafe(client, value="10000", country="PA", year=2023)["tax"] == "20.00"
+
+
+def test_ivafe_switzerland_left_the_list_in_2024(client: TestClient) -> None:
+    body = ivafe(client, value="10000", currency="CHF", country="CH", year=2024)
+    assert body["privileged_tax_state"] is False
+    assert body["rate"]["rate"] == "0.002"
+
+
+def test_ivafe_sale_during_the_year_uses_the_sale_month(client: TestClient) -> None:
+    body = ivafe(client, value="11516", currency="USD", country="US", year=2025,
+                 held_to="2025-06-30")  # fmt: skip
+    assert body["fx"]["month"] == "2025-06-01"
+    assert body["value_eur"] == "10000.00"
+    assert body["days"] == 181
+    assert body["tax"] == "9.92"  # 10.000 x 181/365 x 2 per mille
+
+
+def test_monthly_average_via_fx_endpoint(client: TestClient) -> None:
+    body = client.get(
+        "/api/v1/fx/USD", params={"date": "2025-12-31", "rate_type": "BDI_MONTHLY_AVG"}
+    ).json()
+    assert (body["rate_date"], body["units_per_eur"]) == ("2025-12-01", "1.1709")

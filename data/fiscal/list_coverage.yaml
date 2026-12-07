@@ -6,4 +6,10 @@
 # titolo di Stato estero vorrebbe dire 26% al posto di 12,5%.
 #
 # Una lista si aggiunge qui solo quando lo storico è completo dalla data indicata.
-[]
+
+- list_code: IT_PRIVILEGED_TAX_DM_1999
+  known_from: "1999-05-10"
+  source_id: GU_DM_1999_05_04
+  notes: >-
+    Elenco originario del D.M. 4/5/1999 più le tre modifiche pubblicate in G.U. (2010,
+    2014, 2023). Modifiche successive al maggio 2026 non ancora verificate.

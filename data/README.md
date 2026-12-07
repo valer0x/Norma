@@ -25,6 +25,10 @@ Formati e regole: `_schemas/` e `scripts/validate_data.py`.
   di calcolo dei giorni non è dichiarata esplicitamente: entrambi lasciati vuoti.
 - **Organismi sovranazionali**: BEI e Banca mondiale sono nell'elenco della Circ. AdE 11/E/2012,
   par. 2.1. MES (ESM) e EFSF non sono in quell'elenco: non ancora inseriti.
+- **Stati a regime fiscale privilegiato** (D.M. 4/5/1999, IVAFE al 4 per mille): ricostruito con
+  le modifiche del 2010, 2014 e 2023. Codici ISO assegnati dal progetto: Alderney e Sark rientrano
+  in GG (Guernsey); le Antille Olandesi restano AN, e per Curaçao, Sint Maarten e Bonaire l'API
+  non si pronuncia. Le date di efficacia del 2010 e del 2014 sono quelle di pubblicazione in G.U.
 - **BTP Italia**: cedole dipendenti dall'inflazione FOI, i cui importi non sono ancora caricati;
   manca il premio finale dell'1% della tranche retail.
 - **CCTeu IT0005652828**: cedola in corso (15/10/2026 - 15/04/2027) non ancora caricata.

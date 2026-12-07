@@ -119,3 +119,21 @@ def get_fx_rate(conn: Conn, currency: str, rate_type: str, on: date) -> Row | No
         """,
         (currency, rate_type, on),
     ).fetchone()
+
+
+def get_ivafe_rule(conn: Conn, regime: str, on: date) -> Row | None:
+    """Aliquota IVAFE per le persone fisiche alla data (la riga specifica prevale su ANY)."""
+    return conn.execute(
+        """
+        SELECT r.regime_code, r.rate, r.legal_ref, r.valid_from, r.valid_to,
+               src.url AS source_url
+        FROM tax_rules r
+        LEFT JOIN sources src USING (source_id)
+        WHERE r.tax_type = 'IVAFE' AND r.regime_code = %s
+          AND r.taxpayer_type IN ('NATURAL_PERSON', 'ANY')
+          AND r.validity @> %s::date
+        ORDER BY (r.taxpayer_type = 'ANY')
+        LIMIT 1
+        """,
+        (regime, on),
+    ).fetchone()

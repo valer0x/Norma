@@ -16,6 +16,7 @@ from fastapi.responses import Response
 from app import repositories as repo
 from app.core.db import Connection, get_conn
 from app.core.errors import ProblemError
+from app.domain import ivafe
 from app.domain.isin import is_valid_isin
 from app.domain.tax_engine import classify_capital_income
 from app.schemas import (
@@ -25,6 +26,8 @@ from app.schemas import (
     FxRateOut,
     InstrumentOut,
     IssuerOut,
+    IvafeFxOut,
+    IvafeOut,
     RateOut,
     TaxOut,
     TaxRuleOut,
@@ -232,32 +235,35 @@ def get_fx_rate(
     currency: str,
     conn: Conn,
     as_of: AsOf = None,
-    rate_type: Annotated[Literal["ECB_REFERENCE"], Query()] = "ECB_REFERENCE",
+    rate_type: Annotated[
+        Literal["ECB_REFERENCE", "BDI_MONTHLY_AVG"],
+        Query(
+            description="ECB_REFERENCE: cambio BCE del giorno. BDI_MONTHLY_AVG: media mensile "
+            "Banca d'Italia (provvedimenti dell'Agenzia delle Entrate) del mese della data"
+        ),
+    ] = "ECB_REFERENCE",
     format: Format = "json",
     header: Header = True,
 ) -> FxRateOut | Response:
-    code = currency.strip().upper()
-    if re.fullmatch("[A-Z]{3}", code) is None or code == "EUR":
-        raise ProblemError(
-            422,
-            "invalid-currency",
-            "Valuta non valida",
-            f"{currency!r}: serve un codice ISO 4217 diverso da EUR (i cambi sono contro euro)",
-        )
+    code = _check_currency(currency)
     today = _today()
     on = as_of or today
     if on > today:
         raise ProblemError(
             422, "date-in-future", "Data futura", f"il cambio del {on} non è ancora pubblicato"
         )
-    row = repo.get_fx_rate(conn, code, rate_type, on)
-    if row is None or on - row["rate_date"] > FX_MAX_GAP:
-        raise ProblemError(
-            404,
-            "fx-rate-not-found",
-            "Cambio non disponibile",
-            f"nessun cambio {rate_type} per {code} nei {FX_MAX_GAP.days} giorni fino al {on}",
-        )
+    row: dict[str, Any] | None
+    if rate_type == "BDI_MONTHLY_AVG":
+        row = _monthly_fx(conn, code, on.replace(day=1))
+    else:
+        row = repo.get_fx_rate(conn, code, rate_type, on)
+        if row is None or on - row["rate_date"] > FX_MAX_GAP:
+            raise ProblemError(
+                404,
+                "fx-rate-not-found",
+                "Cambio non disponibile",
+                f"nessun cambio {rate_type} per {code} nei {FX_MAX_GAP.days} giorni fino al {on}",
+            )
     result = FxRateOut(currency=code, rate_type=rate_type, as_of=on, **_clean(row))
     if format == "csv":
         fields: dict[str, object] = {
@@ -268,3 +274,172 @@ def get_fx_rate(
         }
         return _csv_response(fields, header)
     return result
+
+
+def _check_currency(currency: str, *, allow_eur: bool = False) -> str:
+    code = currency.strip().upper()
+    if re.fullmatch("[A-Z]{3}", code) is None or (code == "EUR" and not allow_eur):
+        raise ProblemError(
+            422,
+            "invalid-currency",
+            "Valuta non valida",
+            f"{currency!r}: serve un codice ISO 4217 diverso da EUR (i cambi sono contro euro)",
+        )
+    return code
+
+
+def _monthly_fx(conn: Connection, code: str, month: date) -> dict[str, Any]:
+    """Media mensile Banca d'Italia di quel mese esatto: mai quella di un altro mese."""
+    row = repo.get_fx_rate(conn, code, "BDI_MONTHLY_AVG", month)
+    if row is None or row["rate_date"] != month:
+        raise ProblemError(
+            404,
+            "fx-rate-not-found",
+            "Cambio non disponibile",
+            f"media mensile di {month:%m/%Y} per {code} non disponibile",
+        )
+    return _clean(row)
+
+
+# Ex Antille Olandesi: nel D.M. 4/5/1999, ma nessun testo ufficiale dice se l'elenco
+# copra gli Stati nati dal loro scioglimento (10/10/2010).
+PRIVILEGED_STATUS_UNCERTAIN = {"CW", "SX", "BQ"}
+
+
+@router.get(
+    "/ivafe",
+    response_model=IvafeOut,
+    summary="IVAFE su un prodotto finanziario detenuto all'estero (persone fisiche)",
+    responses={200: {"content": {"text/csv": {}}}},
+)
+def get_ivafe(
+    conn: Conn,
+    value: Annotated[
+        Decimal,
+        Query(
+            ge=0,
+            description="Valore di mercato in valuta al 31/12 o alla fine della detenzione",
+        ),
+    ],
+    country: Annotated[str, Query(description="Stato in cui il prodotto è detenuto (ISO 3166)")],
+    year: Annotated[int, Query(ge=ivafe.FIRST_YEAR, le=2100)],
+    currency: Annotated[str, Query(description="Valuta del valore (ISO 4217)")] = "EUR",
+    held_from: Annotated[date | None, Query(description="Default: 1 gennaio")] = None,
+    held_to: Annotated[date | None, Query(description="Default: 31 dicembre")] = None,
+    share: Annotated[Decimal, Query(gt=0, le=1, description="Quota di possesso")] = Decimal(1),
+    fx_month: Annotated[
+        int | None,
+        Query(ge=1, le=12, description="Mese del cambio medio (default: mese di fine detenzione)"),
+    ] = None,
+    format: Format = "json",
+    header: Header = True,
+) -> IvafeOut | Response:
+    code = _check_currency(currency, allow_eur=True)
+    state = country.strip().upper()
+    if re.fullmatch("[A-Z]{2}", state) is None:
+        raise ProblemError(422, "invalid-country", "Stato non valido", f"{country!r}")
+    if state in PRIVILEGED_STATUS_UNCERTAIN:
+        raise ProblemError(
+            422,
+            "privileged-status-unknown",
+            "Regime dello Stato incerto",
+            f"{state} deriva dalle ex Antille Olandesi, elencate nel D.M. 4/5/1999: nessun testo "
+            "ufficiale chiarisce se l'aliquota del 4 per mille si applichi",
+        )
+    try:
+        period = ivafe.holding_period(year, held_from, held_to)
+    except ivafe.IvafeInputError as exc:
+        raise ProblemError(422, "invalid-holding-period", "Periodo non valido", str(exc)) from exc
+    if period.end > _today():
+        raise ProblemError(
+            422, "date-in-future", "Periodo futuro", "il periodo di detenzione non è concluso"
+        )
+
+    fx_out: IvafeFxOut | None = None
+    units_per_eur = Decimal(1)
+    if code != "EUR":
+        month = date(year, fx_month, 1) if fx_month else ivafe.fx_month_for(period)
+        fx_row = _monthly_fx(conn, code, month)
+        units_per_eur = fx_row["units_per_eur"]
+        fx_out = IvafeFxOut(
+            currency=code,
+            month=month,
+            units_per_eur=units_per_eur,
+            source_url=fx_row["source_url"],
+        )
+
+    privileged = repo.list_status(conn, state, "IT_PRIVILEGED_TAX_DM_1999", period.end)
+    if privileged is None:
+        raise ProblemError(
+            404,
+            "list-not-covered",
+            "Elenco non disponibile",
+            f"elenco degli Stati a regime privilegiato non ricostruito al {period.end}",
+        )
+    # Il 4 per mille esiste dal 2024: prima anche questi Stati pagavano l'aliquota ordinaria.
+    rule = None
+    if privileged:
+        rule = repo.get_ivafe_rule(conn, "PRIVILEGED_TAX_STATE", period.end)
+    if rule is None:
+        rule = repo.get_ivafe_rule(conn, "DEFAULT", period.end)
+    if rule is None:
+        raise ProblemError(
+            404,
+            "rate-not-found",
+            "Aliquota non disponibile",
+            f"nessuna aliquota IVAFE al {period.end}",
+        )
+    rule = _clean(rule)
+    result = ivafe.compute(
+        value=value,
+        units_per_eur=units_per_eur,
+        share=share,
+        period=period,
+        rate=rule["rate"],
+    )
+    notes = [
+        "Il versamento non è dovuto se l'IVAFE complessiva dell'anno (tutti i prodotti, al netto "
+        "dei crediti per imposte patrimoniali estere) non supera 12 euro.",
+        "Cambio: media mensile del mese in cui si rileva il valore (dicembre se il prodotto è "
+        "posseduto al 31/12, altrimenti il mese di vendita), salvo fx_month.",
+        "Giorni di detenzione contati includendo il primo e l'ultimo, divisi per i giorni "
+        "dell'anno (365 o 366).",
+    ]
+    out = IvafeOut(
+        year=year,
+        country=state,
+        privileged_tax_state=privileged,
+        held_from=period.start,
+        held_to=period.end,
+        days=period.days,
+        year_days=period.year_days,
+        share=_plain(share) or share,
+        value=_plain(value) or value,
+        fx=fx_out,
+        value_eur=result.value_eur,
+        taxable_eur=result.taxable_eur,
+        rate=RateOut(
+            rate=rule["rate"],
+            valid_from=rule["valid_from"],
+            valid_to=rule["valid_to"],
+            legal_ref=rule["legal_ref"],
+            source_url=rule["source_url"],
+        ),
+        tax=result.tax,
+        tax_rounded=result.tax_rounded,
+        notes=notes,
+    )
+    if format == "csv":
+        fields: dict[str, object] = {
+            "year": out.year,
+            "country": out.country,
+            "privileged_tax_state": str(out.privileged_tax_state).lower(),
+            "days": out.days,
+            "fx_units_per_eur": out.fx.units_per_eur if out.fx else None,
+            "value_eur": out.value_eur,
+            "rate": out.rate.rate,
+            "tax": out.tax,
+            "tax_rounded": out.tax_rounded,
+        }
+        return _csv_response(fields, header)
+    return out

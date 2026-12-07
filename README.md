@@ -70,6 +70,14 @@ uvicorn app.main:app --reload       # documentazione interattiva su http://local
 | `GET /api/v1/instruments/{isin}/cash-flows` | calendario di cedole e rimborsi |
 | `GET /api/v1/tax-rules?date=&tax_type=` | regole fiscali in vigore alla data |
 | `GET /api/v1/fx/{valuta}?date=` | cambio di riferimento BCE alla data (festivi: ultimo giorno pubblicato) |
+| `GET /api/v1/fx/{valuta}?date=&rate_type=BDI_MONTHLY_AVG` | media mensile Banca d'Italia del mese (quella dei provvedimenti dell'Agenzia delle Entrate) |
+| `GET /api/v1/ivafe?value=&currency=&country=&year=` | IVAFE su un prodotto finanziario estero (persone fisiche), con il dettaglio del calcolo |
+
+Per l'IVAFE: `held_from`/`held_to` per chi ha posseduto il prodotto solo parte dell'anno,
+`share` per la quota di possesso, `fx_month` per scegliere un altro mese del cambio medio.
+Sono scelte del progetto, dichiarate nella risposta, dove le fonti ufficiali tacciono: il cambio
+è la media del mese in cui si rileva il valore (dicembre o il mese di vendita) e i giorni di
+detenzione si dividono per i giorni dell'anno (365 o 366).
 
 Google Sheets: `=IMPORTDATA("https://<host>/api/v1/instruments/IT0005671273?format=csv")`
 
@@ -83,6 +91,8 @@ python scripts/fetch_ecb_fx.py   # scarica il file storico ufficiale e aggiunge 
 ```
 
 Lo script si ferma senza scrivere nulla se un valore già salvato cambiasse o sparisse.
+Le medie mensili Banca d'Italia (dal 2013, usate per l'IVAFE) stanno in
+`data/fx/BDI_MONTHLY_AVG/` e si aggiornano con `python scripts/fetch_bdi_fx.py`.
 
 Gli errori seguono RFC 7807 (`application/problem+json`). Senza `date` si usa la data odierna
 (ora italiana).

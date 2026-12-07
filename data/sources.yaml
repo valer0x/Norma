@@ -138,3 +138,72 @@
   publisher: MEF
   title: CCTeu - caratteristiche del titolo (indicizzazione Euribor 6 mesi)
   url: https://www.dt.mef.gov.it/it/debito_pubblico/titoli_di_stato/quali_sono_titoli/ccteu/
+
+# --- Stati a regime fiscale privilegiato (IVAFE al 4 per mille dal 2024) ---------
+- source_id: GU_DM_1999_05_04
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 4 maggio 1999 - Stati e territori aventi un regime fiscale privilegiato
+  legal_ref: D.M. 4/5/1999 (G.U. n. 107 del 10-5-1999)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=1999-05-10&atto.codiceRedazionale=099A3671
+  published_on: "1999-05-10"
+  notes: >-
+    Testo coordinato dell'Agenzia delle Entrate:
+    https://www.agenziaentrate.gov.it/portale/documents/20143/369991/DM+4_5_1999.pdf/fcbaea6a-1cf2-23ec-4a40-9f8f92acdc6e
+
+- source_id: GU_DM_2010_07_27
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 27 luglio 2010 - eliminazione di Cipro e Malta dall'elenco del D.M. 4/5/1999
+  legal_ref: D.M. 27/7/2010, art. 2, c. 1 (G.U. n. 180 del 4-8-2010)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2010-08-04&atto.codiceRedazionale=10A09406
+  published_on: "2010-08-04"
+  notes: Nessuna data di efficacia esplicita; si assume la pubblicazione in G.U.
+
+- source_id: GU_DM_2014_02_12
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 12 febbraio 2014 - eliminazione di San Marino dall'elenco del D.M. 4/5/1999
+  legal_ref: D.M. 12/2/2014 (G.U. n. 45 del 24-2-2014)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2014-02-24&atto.codiceRedazionale=14A01388
+  published_on: "2014-02-24"
+  notes: Il testo coordinato dell'Agenzia delle Entrate indica "in vigore dal 24 febbraio 2014".
+
+- source_id: GU_DM_2023_07_20
+  publisher: GAZZETTA_UFFICIALE
+  title: D.M. 20 luglio 2023 - eliminazione della Svizzera dall'elenco del D.M. 4/5/1999
+  legal_ref: D.M. 20/7/2023 (G.U. n. 175 del 28-7-2023)
+  url: https://www.gazzettaufficiale.it/atto/serie_generale/caricaDettaglioAtto/originario?atto.dataPubblicazioneGazzetta=2023-07-28&atto.codiceRedazionale=23A04290
+  published_on: "2023-07-28"
+  notes: Efficacia dal periodo d'imposta successivo a quello in corso alla pubblicazione (2024).
+
+# --- IVAFE: modalità di calcolo ----------------------------------------------
+- source_id: ADE_CIRC_28E_2012
+  publisher: AGENZIA_ENTRATE
+  title: Circolare n. 28/E del 2 luglio 2012 - IVIE e IVAFE
+  url: https://www.agenziaentrate.gov.it/portale/documents/20143/299482/Circolare+28+020712_Cir02.07.12.pdf/27add329-de7a-bbff-135e-c3baf715c7a6
+  published_on: "2012-07-02"
+  notes: Par. 2.3 (base imponibile), 2.4 (giorni di detenzione e quota), 2.5 (versamento non dovuto fino a 12 euro).
+
+- source_id: ADE_CIRC_27E_2015
+  publisher: AGENZIA_ENTRATE
+  title: Circolare n. 27/E del 16 luglio 2015 - collaborazione volontaria (cambi per il quadro RW)
+  url: https://www.agenziaentrate.gov.it/portale/documents/20143/298534/Circolare+27E+del+16+luglio+2015_Cir27e+del+16.07.15.pdf/3fd8860c-9b55-3aa6-5f88-2016ba8949c6
+  published_on: "2015-07-16"
+  notes: Par. 2.5 - dal periodo d'imposta 2013 si usa il cambio medio mensile.
+
+- source_id: ADE_ISTRUZIONI_RW_2026
+  publisher: AGENZIA_ENTRATE
+  title: Istruzioni Redditi Persone Fisiche 2026, fascicolo 2, quadro RW
+  url: https://www.agenziaentrate.gov.it/portale/documents/d/guest/pf2_istruzioni_2026_agg-13-05-2026
+  published_on: "2026-05-13"
+  notes: >-
+    Conversione con il cambio del provvedimento del Direttore dell'Agenzia sui cambi medi
+    mensili; IVAFE in proporzione a quota e giorni di detenzione; importi arrotondati all'euro.
+
+# --- Cambi medi mensili (provvedimenti dell'Agenzia delle Entrate) ------------
+- source_id: BDI_CAMBI_MEDI_MENSILI
+  publisher: BANCA_ITALIA
+  title: Banca d'Italia - medie mensili dei cambi contro euro (portale tassi di cambio)
+  url: https://tassidicambio.bancaditalia.it/terzevalute-wf-ui-web/averageRates
+  notes: >-
+    Sono i valori ripresi ogni mese dal provvedimento dell'Agenzia delle Entrate
+    "Accertamento delle medie dei cambi delle valute estere" (art. 110, c. 9, TUIR),
+    usato per il quadro RW e l'IVAFE. Scaricati da scripts/fetch_bdi_fx.py.
