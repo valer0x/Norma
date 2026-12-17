@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norma · Le regole fiscali dei tuoi titoli, alla data giusta</title>
+<meta name="description" content="Aliquote, White List, cambi BCE e Banca d'Italia, IVAFE: Norma dice quale regola valeva per un titolo a una certa data, con la fonte normativa. Per sviluppatori, commercialisti e investitori.">
+<style>
+  :root{
+    --ink:#14213d; --muted:#5b6475; --line:#e3e6ec; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#0b6e4f; --accent-ink:#ffffff; --soft:#eaf4ef; --warn:#8a4b00;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+  .logo{font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--accent)}
+  nav a{margin-left:20px;text-decoration:none;color:var(--muted);font-size:15px}
+  .hero{padding:56px 0 40px}
+  .hero h1{font-size:clamp(34px,5.2vw,56px);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;max-width:820px}
+  .hero p.lead{font-size:20px;color:var(--muted);max-width:680px;margin:0 0 28px}
+  .btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--accent);font-size:16px;cursor:pointer}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{color:var(--accent);background:transparent;margin-left:10px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:700px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:16px}
+  /* demo */
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .demo form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .demo input,.demo select{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+  .demo input[name=isin]{flex:1 1 220px;font-family:var(--mono);text-transform:uppercase}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}
+  .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-family:var(--mono)}
+  .result{display:none;border-top:1px solid var(--line);padding-top:18px}
+  .result.show{display:block}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
+  .kv div{background:var(--bg);border-radius:10px;padding:12px 14px}
+  .kv b{display:block;font-size:13px;color:var(--muted);font-weight:500}
+  .kv span{font-size:19px;font-weight:700}
+  .big{color:var(--accent)}
+  .ref{font-size:14px;color:var(--muted)}
+  .err{color:var(--warn)}
+  pre{background:#14213d;color:#e8edf7;padding:16px 18px;border-radius:12px;overflow:auto;font:14px/1.5 var(--mono);margin:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .two h3{font-size:16px;margin:0 0 8px;color:var(--muted);font-weight:600}
+  .cover{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .cover ul{margin:0;padding-left:20px}
+  .cover li{margin:4px 0}
+  /* form */
+  .signup{background:var(--soft);border-radius:18px;padding:32px}
+  .signup label{display:block;font-weight:600;margin:16px 0 6px;font-size:15px}
+  .signup input[type=email],.signup textarea{width:100%;font:inherit;padding:11px 14px;border:1.5px solid #cfd8d3;border-radius:10px;background:#fff}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts label{display:inline-flex;align-items:center;gap:6px;font-weight:400;margin:0;background:#fff;border:1px solid #cfd8d3;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400 !important;font-size:15px}
+  .consent input{margin-top:5px}
+  .hp{position:absolute;left:-9999px}
+  .msg{margin-top:14px;font-weight:600}
+  details{border-bottom:1px solid var(--line);padding:14px 0}
+  summary{cursor:pointer;font-weight:600}
+  details p{color:var(--muted);margin:10px 0 0}
+  footer{padding:36px 0 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+  .disclaimer{background:#fff7ea;border:1px solid #f1dcb8;border-radius:12px;padding:14px 18px;font-size:15px;color:#5c3a00;margin-top:24px}
+  @media (max-width:760px){
+    .grid3,.two,.cover{grid-template-columns:1fr}
+    nav{display:none}
+    .btn.ghost{margin:10px 0 0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">Norma<span>.</span></a>
+    <nav><a href="#prova">Prova</a><a href="#per-chi">Per chi</a><a href="#faq">FAQ</a><a href="#iscriviti">Avvisami</a></nav>
+  </header>
+
+  <div class="hero">
+    <h1>Le regole fiscali dei tuoi titoli, alla data giusta.</h1>
+    <p class="lead">Aliquote, White List, cambi BCE e Banca d'Italia, IVAFE. Dai un ISIN e una data: Norma risponde con la regola che valeva allora e la norma da cui viene. Pensato per chi programma e per chi lavora con Excel o Google Sheets.</p>
+    <a class="btn primary" href="#iscriviti">Avvisami quando apre</a><a class="btn ghost" href="#prova">Prova un ISIN</a>
+  </div>
+</div>
+
+<section id="problema"><div class="wrap">
+  <h2>Il problema</h2>
+  <p class="sub">Per sapere quanto è tassato un titolo, o quale cambio usare nel quadro RW, oggi bisogna mettere insieme cinque fonti diverse e ricordarsi come erano le regole anni fa.</p>
+  <div class="grid3">
+    <div class="card"><h3>Fonti sparse</h3><p>MEF, Agenzia delle Entrate, Gazzetta Ufficiale, BCE, Banca d'Italia: ognuna con il suo formato, spesso in PDF.</p></div>
+    <div class="card"><h3>Regole che cambiano</h3><p>Uno Stato entra o esce dalla White List, un'aliquota cambia: conta quella in vigore alla data dell'operazione, non quella di oggi.</p></div>
+    <div class="card"><h3>Errori costosi</h3><p>12,5% al posto di 26%, il cambio del mese sbagliato nell'IVAFE: errori facili da fare e scomodi da correggere in dichiarazione.</p></div>
+  </div>
+</div></section>
+
+<section id="prova"><div class="wrap">
+  <h2>Provalo adesso</h2>
+  <p class="sub">Dati reali, dall'API già online. Scegli un titolo e una data, anche nel passato.</p>
+  <div class="demo">
+    <form id="demo-form">
+      <input name="isin" placeholder="ISIN, es. IT0005671273" value="IT0005671273" maxlength="12" aria-label="ISIN" required>
+      <input name="date" type="date" aria-label="Data">
+      <button class="btn primary" type="submit">Cerca</button>
+    </form>
+    <div class="chips" aria-label="Esempi">
+      <span class="chip" data-isin="IT0005671273">BTP 2031</span>
+      <span class="chip" data-isin="IT0005652828">CCTeu 2034</span>
+      <span class="chip" data-isin="IT0005648248">BTP Italia 2032</span>
+      <span class="chip" data-isin="DE000BU2Z056">Bund 2035</span>
+      <span class="chip" data-isin="ES0000012P33">Bonos 2035</span>
+    </div>
+    <div class="result" id="demo-result" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="come"><div class="wrap">
+  <h2>Come funziona</h2>
+  <p class="sub">Una richiesta, una risposta con la fonte.</p>
+  <div class="two">
+    <div><h3>Da codice</h3>
+<pre>GET /rpc/instrument?isin=IT0005671273&amp;as_of=2025-12-31
+
+{ "name": "BTP 2.85% 01/02/2031",
+  "tax": {
+    "regime": "REDUCED_GOVT",
+    "capital_income": {
+      "rate": 0.125,
+      "legal_ref": "D.L. 138/2011, art. 2 ..." } } }</pre></div>
+    <div><h3>Cambi ufficiali</h3>
+<pre>GET /rpc/fx_rate?currency=USD&amp;as_of=2025-12-31
+
+→ 1.175 dollari per 1 euro
+  (cambio di riferimento BCE)
+
+&amp;rate_type=BDI_MONTHLY_AVG
+→ media mensile Banca d'Italia, per l'IVAFE</pre></div>
+  </div>
+</div></section>
+
+<section id="per-chi"><div class="wrap">
+  <h2>Per chi è</h2>
+  <div class="grid3">
+    <div class="card"><h3>Sviluppatori</h3><p>App di portafoglio, robo-advisor, reportistica: smetti di mantenere a mano tabelle di aliquote e cambi. Un'API con storico e fonti.</p></div>
+    <div class="card"><h3>Commercialisti e CAF</h3><p>Quadro RW, IVAFE, redditi di capitale: il cambio medio del mese giusto e il riferimento normativo da citare, in un colpo.</p></div>
+    <div class="card"><h3>Investitori</h3><p>Tieni il portafoglio su Excel o Google Sheets? Una formula al posto di ore di ricerca su siti istituzionali.</p></div>
+  </div>
+</div></section>
+
+<section id="copertura"><div class="wrap">
+  <h2>Cosa copre oggi</h2>
+  <p class="sub">Un perimetro piccolo ma verificato. Dove una fonte non basta, Norma risponde "non lo so" invece di indovinare.</p>
+  <div class="cover">
+    <div class="card"><h3>Già disponibile</h3><ul>
+      <li>Titoli di Stato italiani: BTP, BTP Italia, CCTeu, BOT, con calendario cedole</li>
+      <li>Alcuni titoli di Stato esteri (Germania, Spagna)</li>
+      <li>Aliquote su redditi di capitale e diversi, bollo, IVAFE, con storico</li>
+      <li>White List e Stati a fiscalità privilegiata</li>
+      <li>Cambi BCE dal 2012 e medie mensili Banca d'Italia dal 2013</li>
+      <li>Calcolo IVAFE spiegato passo per passo</li>
+    </ul></div>
+    <div class="card"><h3>Dicci tu cosa serve dopo</h3><ul>
+      <li>ETF e fondi</li><li>Azioni</li><li>Obbligazioni societarie e sovranazionali</li>
+      <li>Plusvalenze e minusvalenze</li><li>Componente aggiuntivo per Excel</li>
+    </ul><p style="margin-top:12px">Le risposte al modulo qui sotto decidono l'ordine.</p></div>
+  </div>
+</div></section>
+
+<section id="iscriviti"><div class="wrap">
+  <div class="signup">
+    <h2>Avvisami quando apre</h2>
+    <p class="sub" style="margin-bottom:6px">Ti scriviamo solo per novità su Norma: lancio, nuovi dati, richieste di feedback. Niente altro.</p>
+    <form id="signup-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+
+      <label>Chi sei</label>
+      <div class="opts">
+        <label><input type="radio" name="profile" value="developer"> Sviluppatore</label>
+        <label><input type="radio" name="profile" value="accountant"> Commercialista o CAF</label>
+        <label><input type="radio" name="profile" value="investor"> Investitore</label>
+        <label><input type="radio" name="profile" value="other"> Altro</label>
+      </div>
+
+      <label>Cosa ti servirebbe di più</label>
+      <div class="opts">
+        <label><input type="checkbox" name="interests" value="etf"> ETF e fondi</label>
+        <label><input type="checkbox" name="interests" value="stocks"> Azioni</label>
+        <label><input type="checkbox" name="interests" value="corporate_bonds"> Obbligazioni societarie</label>
+        <label><input type="checkbox" name="interests" value="capital_gains"> Plusvalenze e minusvalenze</label>
+        <label><input type="checkbox" name="interests" value="ivafe_rw"> IVAFE e quadro RW</label>
+        <label><input type="checkbox" name="interests" value="excel"> Excel / Google Sheets</label>
+        <label><input type="checkbox" name="interests" value="api"> API</label>
+      </div>
+
+      <label for="note">Qualcosa da aggiungere? <span style="font-weight:400;color:var(--muted)">(facoltativo)</span></label>
+      <textarea id="note" name="note" rows="3" maxlength="1000"></textarea>
+
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <label class="consent"><input type="checkbox" name="consent" required>
+        <span>Acconsento a ricevere email su Norma e al trattamento dei miei dati come descritto nell'<a href="privacy.html" target="_blank">informativa privacy</a>. Posso revocare il consenso in qualsiasi momento.</span></label>
+
+      <p style="margin-top:20px"><button class="btn primary" type="submit">Avvisami</button></p>
+      <p class="msg" id="signup-msg" role="status"></p>
+    </form>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Domande frequenti</h2>
+  <details><summary>Norma è gratuito?</summary><p>Sì. È un progetto indipendente e l'accesso ai dati è gratuito.</p></details>
+  <details><summary>Da dove vengono i dati?</summary><p>Da fonti ufficiali: MEF, Agenzia delle Entrate, Gazzetta Ufficiale, BCE e Banca d'Italia. Ogni regola e ogni titolo riportano il link alla propria fonte.</p></details>
+  <details><summary>Cosa vuol dire "alla data"?</summary><p>Ogni regola ha un periodo di validità. Se chiedi l'aliquota di un titolo al 2015, Norma risponde con quella in vigore nel 2015, anche se oggi è diversa.</p></details>
+  <details><summary>Posso usarlo per la dichiarazione dei redditi?</summary><p>Norma è uno strumento di consultazione: verifica sempre la fonte indicata prima di usare un dato in dichiarazione, o rivolgiti a un professionista.</p></details>
+  <div class="disclaimer">I dati sono forniti a scopo informativo e non costituiscono consulenza fiscale.</div>
+</div></section>
+
+<div class="wrap"><footer>
+  Norma · progetto indipendente · <a href="privacy.html">Informativa privacy</a> · Nessun cookie su questo sito.
+</footer></div>
+
+<script>
+// Configurazione: chiave pubblica (publishable) di Supabase, in sola lettura sui dati.
+const API = "https://jqpqkvipymhhytggxirh.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_QeI_5oa2-cLWtH0ftpFOOg_wfcUKcvF";
+const DRAFT = false; // true = il modulo non invia nulla (anteprime)
+
+const pct = r => r == null ? "n.d." : (Number(r) * 100).toLocaleString("it-IT", {maximumFractionDigits: 2}) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dIt = d => d ? new Date(d + "T00:00:00").toLocaleDateString("it-IT") : "";
+
+const df = document.getElementById("demo-form"), out = document.getElementById("demo-result");
+async function lookup(){
+  const isin = df.isin.value.trim().toUpperCase(), date = df.date.value;
+  const q = new URLSearchParams({isin}); if (date) q.set("as_of", date);
+  out.className = "result show"; out.innerHTML = "Cerco…";
+  try{
+    const r = await fetch(API + "instrument?" + q, {headers: {apikey: KEY}});
+    const j = await r.json();
+    if (!r.ok){ out.innerHTML = `<p class="err">${esc(j.message || "Errore")}${j.details ? ": " + esc(j.details) : ""}</p>`; return; }
+    const t = j.tax || {}, ci = t.capital_income, c = j.current_coupon;
+    out.innerHTML = `
+      <h3 style="margin:0 0 4px">${esc(j.name)}</h3>
+      <p class="ref" style="margin:0 0 14px">${esc(j.issuer?.name)} · alla data del ${dIt(j.as_of)}${j.outstanding ? "" : " · non in circolazione a quella data"}</p>
+      <div class="kv">
+        <div><b>Aliquota interessi</b><span class="big">${pct(ci?.rate)}</span></div>
+        <div><b>Aliquota plusvalenze</b><span class="big">${pct(t.capital_gain?.rate)}</span></div>
+        <div><b>Perché</b><span style="font-size:16px">${esc(t.reason || t.note || "caso non ancora verificato")}</span></div>
+        ${c ? `<div><b>Cedola in corso</b><span>${pct(c.annual_rate)} annuo</span><br><span class="ref">pagamento ${dIt(c.payment_date)}</span></div>` : ""}
+      </div>
+      ${ci ? `<p class="ref">Fonte normativa: ${esc(ci.legal_ref)}${ci.source_url ? ` · <a href="${esc(ci.source_url)}" target="_blank" rel="noopener">documento</a>` : ""}</p>` : ""}`;
+  }catch(e){ out.innerHTML = `<p class="err">Servizio non raggiungibile, riprova tra poco.</p>`; }
+}
+df.addEventListener("submit", e => { e.preventDefault(); lookup(); });
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => { df.isin.value = c.dataset.isin; lookup(); });
+
+const sf = document.getElementById("signup-form"), msg = document.getElementById("signup-msg");
+sf.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (sf.website.value) return; // trappola anti-spam
+  if (!sf.email.checkValidity()){ msg.textContent = "Controlla l'indirizzo email."; return; }
+  if (!sf.consent.checked){ msg.textContent = "Serve il consenso per poterti scrivere."; return; }
+  const payload = {
+    p_email: sf.email.value.trim(),
+    p_profile: sf.profile.value || null,
+    p_interests: [...sf.querySelectorAll("[name=interests]:checked")].map(i => i.value),
+    p_note: sf.note.value.trim() || null,
+    p_consent_version: "2026-12"
+  };
+  if (DRAFT){ msg.textContent = "Bozza: in questa versione il modulo non salva ancora nulla."; return; }
+  try{
+    const r = await fetch(API + "join_waitlist", {method: "POST", headers: {apikey: KEY, "Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    if (!r.ok){ const j = await r.json().catch(() => ({})); msg.textContent = j.message || "Qualcosa non ha funzionato, riprova tra poco."; return; }
+    sf.reset(); msg.textContent = "Grazie! Ti scriveremo quando Norma apre.";
+  }catch(e){ msg.textContent = "Qualcosa non ha funzionato, riprova tra poco."; }
+});
+</script>
+</body>
+</html>
