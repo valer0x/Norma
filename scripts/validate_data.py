@@ -203,6 +203,18 @@ DATASETS: tuple[DatasetSpec, ...] = (
     ),
     DatasetSpec("tax_rules", "tax_rules", lambda p: p == "fiscal/tax_rules.yaml", _load_yaml_list),
     DatasetSpec(
+        "fund_attributes",
+        "fund_attributes",
+        lambda p: p == "fiscal/fund_attributes.csv",
+        _load_csv,
+    ),
+    DatasetSpec(
+        "dividend_withholding",
+        "dividend_withholding",
+        lambda p: p == "fiscal/dividend_withholding.csv",
+        _load_csv,
+    ),
+    DatasetSpec(
         "coupons",
         "coupons",
         lambda p: p.startswith("coupons/") and p.endswith(".csv"),
@@ -384,6 +396,16 @@ def check_uniqueness(ds: Dataset) -> Iterator[Issue]:
         "versione (tax_type, regime_code, taxpayer_type, valid_from)",
     )
     yield from check_unique(
+        ds.get("fund_attributes"),
+        lambda d: (d.get("isin"), d.get("valid_from")),
+        "versione (isin, valid_from)",
+    )
+    yield from check_unique(
+        ds.get("dividend_withholding"),
+        lambda d: (d.get("country_code"), d.get("valid_from")),
+        "versione (country_code, valid_from)",
+    )
+    yield from check_unique(
         ds.get("coupons"),
         lambda d: (d.get("isin"), d.get("flow_type"), d.get("payment_date")),
         "flusso (isin, flow_type, payment_date)",
@@ -438,6 +460,11 @@ def check_references(ds: Dataset) -> Iterator[Issue]:
         ("countries_whitelist", "source_id", sources, "fonte"),
         ("countries_whitelist", "country_code", countries, "paese"),
         ("tax_rules", "source_id", sources, "fonte"),
+        ("fund_attributes", "source_id", sources, "fonte"),
+        ("fund_attributes", "isin", isins, "strumento"),
+        ("dividend_withholding", "country_code", countries, "paese"),
+        ("dividend_withholding", "statutory_source_id", sources, "fonte"),
+        ("dividend_withholding", "treaty_source_id", sources, "fonte"),
         ("coupons", "source_id", sources, "fonte"),
         ("fx_rates", "source_id", sources, "fonte"),
     ]
@@ -459,6 +486,8 @@ def check_scd2(ds: Dataset) -> Iterator[Issue]:
     tables: dict[str, Callable[[Row], tuple[Any, ...]]] = {
         "countries_whitelist": lambda d: (d.get("country_code"), d.get("list_code")),
         "tax_rules": lambda d: (d.get("tax_type"), d.get("regime_code"), d.get("taxpayer_type")),
+        "fund_attributes": lambda d: (d.get("isin"),),
+        "dividend_withholding": lambda d: (d.get("country_code"),),
     }
     for table, key in tables.items():
         groups: dict[tuple[Any, ...], list[tuple[date, date | None, Record]]] = defaultdict(list)
@@ -523,6 +552,33 @@ def check_tax_rules(ds: Dataset) -> Iterator[Issue]:
                 yield Issue(r.file, r.line, f"{name} negativo: {amount}")
         if low is not None and high is not None and high < low:
             yield Issue(r.file, r.line, f"max_amount ({high}) minore di min_amount ({low})")
+
+
+def check_fund_attributes(ds: Dataset) -> Iterator[Issue]:
+    """Gli attributi da fondo valgono solo per gli ETF (gli ETC/ETN non sono OICR)."""
+    classes = {r.data.get("isin"): r.data.get("instrument_class") for r in ds.get("instruments")}
+    for r in ds.get("fund_attributes"):
+        cls = classes.get(r.data.get("isin"))
+        if cls is not None and cls != "ETF":
+            yield Issue(r.file, r.line, f"attributi da fondo per uno strumento {cls}: solo ETF")
+        share = _dec(r.data.get("govt_bond_share"))
+        if share is not None and r.data.get("fund_regime") == "NON_UCITS_UNSUPERVISED":
+            yield Issue(
+                r.file,
+                r.line,
+                "govt_bond_share non si applica ai fondi NON_UCITS_UNSUPERVISED "
+                "(il D.M. 13/12/2011 riguarda solo i commi 1 e 2 dell'art. 10-ter L. 77/1983)",
+            )
+
+
+def check_dividend_withholding(ds: Dataset) -> Iterator[Issue]:
+    for r in ds.get("dividend_withholding"):
+        for field in ("statutory_rate", "treaty_rate"):
+            rate = _dec(r.data.get(field))
+            if rate is not None and not (Decimal(0) <= rate <= Decimal(1)):
+                yield Issue(r.file, r.line, f"{field} {rate} fuori da [0, 1]")
+        if r.data.get("country_code") == "IT":
+            yield Issue(r.file, r.line, "IT non è uno Stato estero")
 
 
 def check_issuers(ds: Dataset) -> Iterator[Issue]:
@@ -684,6 +740,8 @@ CHECKS: tuple[Callable[[Dataset], Iterator[Issue]], ...] = (
     check_scd2,
     check_list_coverage,
     check_tax_rules,
+    check_fund_attributes,
+    check_dividend_withholding,
     check_issuers,
     check_instruments,
     check_coupons,

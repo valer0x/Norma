@@ -291,3 +291,203 @@
   notes: >-
     Il decreto dell'art. 168-bis TUIR, citato da D.L. 138/2011 e D.L. 66/2014 per l'aliquota
     del 12,5%, non è mai stato emanato: i rinvii valgono per la lista del D.Lgs. 239/1996.
+
+# --- Fondi ed ETF (OICR) ----------------------------------------------------
+- source_id: NORMATTIVA_L_77_1983_ART10TER
+  publisher: NORMATTIVA
+  title: L. 23 marzo 1983, n. 77, art. 10-ter (ritenuta sui proventi di OICR esteri)
+  legal_ref: L. 77/1983, art. 10-ter, commi 1, 2, 2-bis e 6
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1983-03-23;77~art10ter
+  notes: >-
+    Comma 1: OICR esteri conformi alla direttiva 2009/65/CE (armonizzati, UCITS). Comma 2:
+    OICR esteri non conformi, non immobiliari, istituiti in Stati UE/SEE e con gestore
+    vigilato secondo la direttiva 2011/61/UE. Comma 2-bis: quota di proventi riferibile ai
+    titoli pubblici (D.M. 13/12/2011). Comma 6: proventi degli altri OICR esteri concorrono
+    al reddito complessivo. Articolo abrogato dall'art. 241 del D.Lgs. 33/2025 (testo unico
+    versamenti e riscossione) con effetto dal 1-1-2027: dal 2027 i riferimenti sono in quel
+    testo unico e nel nuovo TUIR (D.Lgs. 117/2026), da verificare articolo per articolo.
+
+- source_id: MEF_DM_2011_12_13
+  publisher: MEF
+  title: D.M. 13 dicembre 2011 - quota dei proventi di OICR e polizze riferibile ai titoli pubblici
+  legal_ref: D.M. 13/12/2011, art. 1 (G.U. n. 295 del 20-12-2011)
+  url: https://www.dirittobancario.it/wp-content/uploads/sites/default/files/allegati/19.12.2011_1_decreto_13_12_2011.pdf
+  published_on: "2011-12-20"
+  notes: >-
+    Art. 1, c. 1-3: la quota è la percentuale media dell'attivo investita in titoli pubblici
+    italiani ed equiparati e in titoli di Stati white list, rilevata negli ultimi due prospetti
+    (semestrali o annuali) redatti entro il semestre solare precedente la distribuzione, il
+    riscatto o la cessione. C. 4-5: stesse regole per le perdite. Dal 1-7-2014 la quota è
+    imponibile al 48,08% (Circ. 19/E/2014, par. 5.1); prima al 62,5%.
+
+- source_id: NORMATTIVA_TUIR_ART44
+  publisher: NORMATTIVA
+  title: D.P.R. 22 dicembre 1986, n. 917 (TUIR), art. 44 - redditi di capitale
+  legal_ref: TUIR, art. 44, c. 1, lett. g)
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art44
+  notes: >-
+    Lett. g): proventi derivanti dalla gestione di patrimoni collettivi (OICR), compresa la
+    differenza tra valore di riscatto o cessione e costo delle quote. Dal 2027 nuovo TUIR
+    (D.Lgs. 117/2026), numerazione da verificare.
+
+- source_id: NORMATTIVA_TUIR_ART67_68
+  publisher: NORMATTIVA
+  title: D.P.R. 22 dicembre 1986, n. 917 (TUIR), artt. 67 e 68 - redditi diversi di natura finanziaria
+  legal_ref: TUIR, art. 67, c. 1, lett. c-ter); art. 68, c. 5
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1986-12-22;917~art67
+  notes: >-
+    Le perdite da cessione o rimborso di quote di OICR sono redditi diversi: si compensano
+    solo con plusvalenze e altri redditi diversi, entro il quarto periodo d'imposta successivo
+    (art. 68, c. 5), non con i proventi di OICR, che sono redditi di capitale. Dal 2027 nuovo
+    TUIR (D.Lgs. 117/2026), numerazione da verificare.
+
+- source_id: ADE_RISPOSTA_236_2019
+  publisher: AGENZIA_ENTRATE
+  title: Risposta a interpello n. 236 del 15 luglio 2019 - ritenuta sui proventi di FIA esteri
+  url: https://www.dirittobancario.it/wp-content/uploads/sites/default/files/allegati/risposta_agenzia_delle_entrate_15_luglio_2019_n._236.pdf
+  published_on: "2019-07-15"
+  notes: >-
+    Il comma 2 dell'art. 10-ter L. 77/1983 richiede un OICR istituito in uno Stato UE/SEE, con
+    gestore vigilato secondo la direttiva 2011/61/UE.
+
+- source_id: JUSTETF_IE00B4L5Y983
+  publisher: JUSTETF
+  title: iShares Core MSCI World UCITS ETF USD (Acc) - scheda (domicilio, UCITS, data di avvio)
+  url: https://www.justetf.com/de-en/etf-profile.html?isin=IE00B4L5Y983
+  notes: Letta il 18-12-2026. Domicilio Irlanda, conforme UCITS, ad accumulazione, avvio 25-9-2009.
+
+- source_id: VANGUARD_IE00BK5BQT80
+  publisher: VANGUARD
+  title: Vanguard FTSE All-World UCITS ETF (USD) Accumulating - scheda prodotto
+  url: https://www.vanguard.co.uk/professional/product/etf/equity/9679/IE00BK5BQT80
+  notes: >-
+    Letta il 18-12-2026. Emittente Vanguard Funds plc, UCITS irlandese, ad accumulazione,
+    avvio della classe 23-7-2019.
+
+- source_id: SSGA_US78462F1030
+  publisher: STATE_STREET
+  title: SPDR S&P 500 ETF Trust (SPY) - scheda prodotto
+  url: https://www.ssga.com/nl/en_gb/institutional/etfs/state-street-spdr-sp-500-etf-trust-spy
+  notes: >-
+    Letta il 18-12-2026. Unit investment trust di diritto statunitense, avvio 22-1-1993: non
+    UCITS e non istituito in uno Stato UE/SEE.
+
+# --- Dividendi esteri ---------------------------------------------------------
+- source_id: NORMATTIVA_DPR_600_1973_ART27
+  publisher: NORMATTIVA
+  title: D.P.R. 29 settembre 1973, n. 600, art. 27 - ritenuta sui dividendi
+  legal_ref: D.P.R. 600/1973, art. 27, c. 4
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1973-09-29;600~art27
+  notes: >-
+    Sugli utili di fonte estera riscossi tramite un intermediario italiano la ritenuta del 26%
+    si applica sull'importo al netto delle ritenute applicate nello Stato estero ("netto
+    frontiera"). Senza intermediario l'imposta sostitutiva è dovuta in dichiarazione (art. 18
+    TUIR, quadro RM).
+
+- source_id: ADE_RISPOSTA_111_2020
+  publisher: AGENZIA_ENTRATE
+  title: Risposta a interpello n. 111 del 2020 - dividendi esteri senza intermediario
+  notes: >-
+    Per l'Agenzia, senza intermediario italiano l'imposta sostitutiva del 26% si applica al
+    lordo della ritenuta estera ("lordo frontiera"). Posizione contestata da parte della
+    giurisprudenza di merito (CGT I grado Milano n. 2973/2023) e della dottrina. Riassunto in
+    https://www.ecnews.it/fiscale/fisco-e-patrimonio/fisco-internazionale/dividendi-esteri-fra-netto-e-lordo-frontiera/
+
+- source_id: CASS_25698_2022
+  publisher: CORTE_DI_CASSAZIONE
+  title: Cassazione, sentenza n. 25698 del 9 settembre 2022 - credito per imposte estere su dividendi
+  notes: >-
+    Riconosce il credito per le imposte pagate all'estero anche su dividendi soggetti in Italia
+    a ritenuta o imposta sostitutiva obbligatoria, quando la convenzione lo prevede (caso
+    Italia-Stati Uniti, art. 23). L'Agenzia, in base all'art. 165 TUIR, lo nega. Norma non
+    calcola il credito.
+
+- source_id: TREATY_IT_US
+  publisher: GAZZETTA_UFFICIALE
+  title: Convenzione Italia-Stati Uniti contro le doppie imposizioni (Washington, 25-8-1999)
+  legal_ref: L. 3 marzo 2009, n. 20; in vigore dal 16-12-2009; art. 10, par. 2
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2009-03-03;20
+
+- source_id: TREATY_IT_DE
+  publisher: GAZZETTA_UFFICIALE
+  title: Convenzione Italia-Germania contro le doppie imposizioni (Bonn, 18-10-1989)
+  legal_ref: L. 24 novembre 1992, n. 459; in vigore dal 26-12-1992; art. 10, par. 2
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-11-24;459
+
+- source_id: TREATY_IT_FR
+  publisher: GAZZETTA_UFFICIALE
+  title: Convenzione Italia-Francia contro le doppie imposizioni (Venezia, 5-10-1989)
+  legal_ref: L. 7 gennaio 1992, n. 20; in vigore dal 1-5-1992; art. 10, par. 2
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1992-01-07;20
+
+- source_id: TREATY_IT_CH
+  publisher: GAZZETTA_UFFICIALE
+  title: Convenzione Italia-Svizzera contro le doppie imposizioni (Roma, 9-3-1976)
+  legal_ref: L. 23 dicembre 1978, n. 943; in vigore dal 27-3-1979; art. 10, par. 2; protocollo 2015 (L. 69/2016)
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1978-12-23;943
+
+- source_id: TREATY_IT_NL
+  publisher: GAZZETTA_UFFICIALE
+  title: Convenzione Italia-Paesi Bassi contro le doppie imposizioni (L'Aja, 8-5-1990)
+  legal_ref: L. 26 luglio 1993, n. 305; in vigore dal 3-10-1993; art. 10, par. 2
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1993-07-26;305
+
+- source_id: TREATY_IT_ES
+  publisher: GAZZETTA_UFFICIALE
+  title: Convenzione Italia-Spagna contro le doppie imposizioni (Roma, 8-9-1977)
+  legal_ref: L. 29 settembre 1980, n. 663; in vigore dal 24-11-1980; art. 10, par. 2
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1980-09-29;663
+
+- source_id: TREATY_IT_GB
+  publisher: GAZZETTA_UFFICIALE
+  title: Convenzione Italia-Regno Unito contro le doppie imposizioni (Pallanza, 21-10-1988)
+  legal_ref: L. 5 novembre 1990, n. 329; in vigore dal 31-12-1990
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1990-11-05;329
+
+- source_id: PWC_WHT_US
+  publisher: PWC_WORLDWIDE_TAX_SUMMARIES
+  title: United States - Corporate - Withholding taxes
+  url: https://taxsummaries.pwc.com/united-states/corporate/withholding-taxes
+  notes: Rivista da PwC il 4-9-2026. Dividendi a non residenti 30%; Italia 15% (5% partecipazioni dirette).
+
+- source_id: PWC_WHT_DE
+  publisher: PWC_WORLDWIDE_TAX_SUMMARIES
+  title: Germany - Corporate - Withholding taxes
+  url: https://taxsummaries.pwc.com/germany/corporate/withholding-taxes
+  notes: >-
+    Rivista da PwC il 30-6-2026. Dividendi 25% più contributo di solidarietà del 5,5%
+    sull'imposta (26,375%); Italia 15%.
+
+- source_id: PWC_WHT_FR
+  publisher: PWC_WORLDWIDE_TAX_SUMMARIES
+  title: France - Corporate - Withholding taxes
+  url: https://taxsummaries.pwc.com/france/corporate/withholding-taxes
+  notes: >-
+    Rivista da PwC il 24-4-2026. Persone fisiche non residenti 12,8% sui dividendi pagati dal
+    1-1-2018; convenzione con l'Italia 5/15%.
+
+- source_id: PWC_WHT_CH
+  publisher: PWC_WORLDWIDE_TAX_SUMMARIES
+  title: Switzerland - Corporate - Withholding taxes
+  url: https://taxsummaries.pwc.com/switzerland/corporate/withholding-taxes
+  notes: Rivista da PwC l'1-7-2026. Imposta preventiva 35%, sgravio tramite rimborso; Italia 15%.
+
+- source_id: PWC_WHT_NL
+  publisher: PWC_WORLDWIDE_TAX_SUMMARIES
+  title: Netherlands - Corporate - Withholding taxes
+  url: https://taxsummaries.pwc.com/netherlands/corporate/withholding-taxes
+  notes: Rivista da PwC il 29-5-2026. Dividendi 15%; Italia 15% sotto il 10% dei diritti di voto.
+
+- source_id: PWC_WHT_ES
+  publisher: PWC_WORLDWIDE_TAX_SUMMARIES
+  title: Spain - Corporate - Withholding taxes
+  url: https://taxsummaries.pwc.com/spain/corporate/withholding-taxes
+  notes: Rivista da PwC il 30-6-2026. Dividendi a non residenti 19%; Italia 15%.
+
+- source_id: PWC_WHT_GB
+  publisher: PWC_WORLDWIDE_TAX_SUMMARIES
+  title: United Kingdom - Corporate - Withholding taxes
+  url: https://taxsummaries.pwc.com/united-kingdom/corporate/withholding-taxes
+  notes: >-
+    Rivista da PwC il 23-7-2026. Nessuna ritenuta sui dividendi (salvo distribuzioni di REIT e
+    PAIF).

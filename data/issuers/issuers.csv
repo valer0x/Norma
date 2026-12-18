@@ -4,3 +4,6 @@ DE_BUND,529900AQBND3S6YJLY83,Bundesrepublik Deutschland (Finanzagentur),SOVEREIG
 ES_REINO,,Reino de España (Tesoro Público),SOVEREIGN,ES,false,BDE_COMUNICACION_26_2025
 EIB,5493006YXS1U5GIHE750,European Investment Bank (Banca europea per gli investimenti),SUPRANATIONAL,,true,ADE_CIRC_11E_2012
 IBRD,ZTMSNXROF84AHWJNKQ93,International Bank for Reconstruction and Development (Banca mondiale),SUPRANATIONAL,,true,ADE_CIRC_11E_2012
+ISHARES_IE,,iShares (BlackRock) - fondi di diritto irlandese,FUND_MANAGER,IE,false,JUSTETF_IE00B4L5Y983
+VANGUARD_FUNDS_PLC,,Vanguard Funds plc,FUND_MANAGER,IE,false,VANGUARD_IE00BK5BQT80
+SPDR_SP500_TRUST,,SPDR S&P 500 ETF Trust (trustee State Street Global Advisors Trust Company),FUND_MANAGER,US,false,SSGA_US78462F1030

@@ -1,0 +1,4 @@
+isin,name,instrument_class,product_line,issuer_code,currency,status,issue_date,maturity_date,is_perpetual,coupon_type,coupon_frequency,day_count,min_denomination,floating_series,floating_spread,inflation_series,fund_domicile,source_id
+IE00B4L5Y983,iShares Core MSCI World UCITS ETF USD (Acc),ETF,ETF_EQUITY,ISHARES_IE,USD,ACTIVE,2009-09-25,,false,,,,,,,,IE,JUSTETF_IE00B4L5Y983
+IE00BK5BQT80,Vanguard FTSE All-World UCITS ETF (USD) Accumulating,ETF,ETF_EQUITY,VANGUARD_FUNDS_PLC,USD,ACTIVE,2019-07-23,,false,,,,,,,,IE,VANGUARD_IE00BK5BQT80
+US78462F1030,SPDR S&P 500 ETF Trust,ETF,ETF_EQUITY,SPDR_SP500_TRUST,USD,ACTIVE,1993-01-22,,false,,,,,,,,US,SSGA_US78462F1030

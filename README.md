@@ -70,11 +70,15 @@ app/
   domain/            logica pura, senza database:
     tax_engine.py      classificazione fiscale (regime) di uno strumento alla data
     ivafe.py           periodo di detenzione, mese del cambio, calcolo IVAFE
+    funds.py           proventi e perdite di ETF e fondi (quota titoli di Stato al 12,5%)
+    dividends.py       dividendi esteri: ritenuta estera, convenzione, 26% italiano
     isin.py, lei.py    check digit ISIN (Luhn) e LEI (MOD 97-10)
 data/                dataset versionati + JSON Schema in data/_schemas/ (vedi data/README.md)
 supabase/migrations/ schema PostgreSQL (>= 15) in migrazioni versionate, le stesse su Supabase e in locale:
   ..._core_schema.sql       domini, tabelle SCD2, vincoli, funzioni
   ..._read_only_access.sql  RLS: l'API REST automatica di Supabase legge e basta
+  ..._public_api.sql        API pubblica: funzioni SQL esposte come rpc/
+  ..._funds_and_foreign_dividends.sql  ETF in rpc/instrument, rpc/fund_income, rpc/foreign_dividend
 db/
   smoke_test.sql     verifica rapida dello schema
 scripts/
@@ -242,6 +246,29 @@ prodotto. Per Curaçao, Sint Maarten e Bonaire (ex Antille Olandesi) l'API non s
 Scelte del progetto, dichiarate nella risposta, dove le fonti ufficiali tacciono: il cambio
 è la media del mese in cui si rileva il valore (dicembre o il mese di vendita) e i giorni di
 detenzione (primo e ultimo inclusi) si dividono per i giorni dell'anno (365 o 366).
+
+### ETF, fondi e dividendi esteri (API Supabase)
+
+Solo nell'API dentro Supabase (`supabase/migrations/20261218030000_funds_and_foreign_dividends.sql`),
+per persone fisiche non imprenditori:
+
+- `rpc/instrument?isin=IE00B4L5Y983` per un ETF aggiunge il blocco `fund` (domicilio, regime
+  `UCITS` / `NON_UCITS_SUPERVISED` / `NON_UCITS_UNSUPERVISED`, quota in titoli di Stato) e il
+  regime: `STANDARD` per armonizzati e non armonizzati UE/SEE vigilati (anche i guadagni da
+  vendita sono redditi di capitale, quindi `capital_gain` è vuoto), `IRPEF_ORDINARY` per gli ETF
+  non vigilati come quelli statunitensi.
+- `rpc/fund_income?amount=1000&isin=IE00B4L5Y983&govt_share=0.4`: imposta su un provento o un
+  guadagno (`amount` positivo) o perdita deducibile (`amount` negativo). La quota in titoli di
+  Stato entra nella base al 48,08% (62,5% fino al 30/6/2014), cioè è tassata al 12,5%. Senza
+  quota registrata va indicata in `govt_share` (0 per un ETF azionario): l'API non la indovina.
+  Le perdite sono redditi diversi e la risposta lo spiega: non si compensano con i guadagni di
+  ETF e fondi.
+- `rpc/foreign_dividend?gross=100&country=US&treaty_at_source=true`: ritenuta estera (interna o
+  limite della convenzione), eccedenza da chiedere a rimborso allo Stato estero, 26% italiano
+  sul netto (con intermediario) o sul lordo (`intermediary=false`, posizione dell'Agenzia),
+  netto finale. Stati coperti dal 2018: Stati Uniti, Germania, Francia, Svizzera, Paesi Bassi,
+  Spagna, Regno Unito. Il credito d'imposta per le imposte estere non viene calcolato (vedi le
+  note della risposta).
 
 ### Errori
 

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ritenuta estera sui dividendi",
+  "description": "Riga di data/fiscal/dividend_withholding.csv (SCD2, [valid_from, valid_to)): ritenuta dello Stato della società su dividendi pagati a una persona fisica residente in Italia, partecipazione non qualificata. Aliquote come frazioni",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["country_code", "valid_from", "valid_to", "statutory_rate", "treaty_rate", "statutory_source_id", "treaty_source_id", "notes"],
+  "properties": {
+    "country_code": {"type": "string", "pattern": "^[A-Z]{2}$"},
+    "valid_from": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "valid_to": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "statutory_rate": {
+      "description": "Ritenuta prevista dalla legge dello Stato estero, senza agevolazioni",
+      "type": "string", "pattern": "^\\d+(\\.\\d+)?$"
+    },
+    "treaty_rate": {
+      "description": "Limite massimo della convenzione con l'Italia per dividendi di portafoglio; vuoto se lo Stato non applica ritenute",
+      "type": ["string", "null"], "pattern": "^\\d+(\\.\\d+)?$"
+    },
+    "statutory_source_id": {"type": "string", "pattern": "^[A-Z0-9_]{2,60}$"},
+    "treaty_source_id": {"type": "string", "pattern": "^[A-Z0-9_]{2,60}$"},
+    "notes": {"type": ["string", "null"], "minLength": 1}
+  }
+}

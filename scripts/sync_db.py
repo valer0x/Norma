@@ -2,9 +2,11 @@
 
 data/ è la fonte di verità: dopo la sync il database contiene esattamente le
 righe dei file, né più né meno, per le tabelle gestite qui. Le tabelle
-alimentate da altre pipeline (osservazioni di indici, attributi fiscali degli
-strumenti) non vengono toccate. I cambi stanno in data/fx/ (scritti da
-scripts/fetch_ecb_fx.py) e si sincronizzano come il resto, in modalità bulk.
+alimentate da altre pipeline (osservazioni di indici) non vengono toccate.
+Degli attributi fiscali degli strumenti (instrument_fiscal_attributes) la sync
+gestisce le colonne dei fondi (data/fiscal/fund_attributes.csv). I cambi stanno
+in data/fx/ (scritti da scripts/fetch_ecb_fx.py) e si sincronizzano come il resto,
+in modalità bulk.
 
 Garanzie:
 * niente sync se la validazione fallisce;
@@ -143,6 +145,17 @@ TABLES: tuple[TableSync, ...] = (
         (C("tax_type"), C("regime_code"), C("taxpayer_type"), C("valid_from", _date),
          C("rate", _decimal), C("min_amount", _decimal), C("max_amount", _decimal),
          C("valid_to", _date), C("description"), C("legal_ref"), C("source_id")),
+    ),
+    TableSync(
+        "instrument_fiscal_attributes", "fund_attributes", ("isin", "valid_from"),
+        (C("isin"), C("valid_from", _date), C("fund_regime"),
+         C("govt_bond_share", _decimal), C("valid_to", _date), C("source_id")),
+    ),
+    TableSync(
+        "dividend_withholding", "dividend_withholding", ("country_code", "valid_from"),
+        (C("country_code"), C("valid_from", _date), C("valid_to", _date),
+         C("statutory_rate", _decimal), C("treaty_rate", _decimal),
+         C("statutory_source_id"), C("treaty_source_id"), C("notes")),
     ),
     TableSync(
         "coupon_schedules", "coupons", ("isin", "flow_type", "payment_date"),

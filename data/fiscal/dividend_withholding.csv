@@ -1,0 +1,8 @@
+country_code,valid_from,valid_to,statutory_rate,treaty_rate,statutory_source_id,treaty_source_id,notes
+CH,2018-01-01,,0.35,0.15,PWC_WHT_CH,TREATY_IT_CH,Eccedenza del 20% rimborsabile su richiesta all'Amministrazione federale delle contribuzioni.
+DE,2018-01-01,,0.26375,0.15,PWC_WHT_DE,TREATY_IT_DE,"25% più contributo di solidarietà del 5,5% sull'imposta. Eccedenza dell'11,375% rimborsabile su richiesta al BZSt."
+ES,2018-01-01,,0.19,0.15,PWC_WHT_ES,TREATY_IT_ES,Eccedenza del 4% rimborsabile su richiesta all'Agencia Tributaria.
+FR,2018-01-01,,0.128,0.15,PWC_WHT_FR,TREATY_IT_FR,"Per le persone fisiche la ritenuta interna (12,8% dal 2018) è già sotto il limite della convenzione: nulla da recuperare."
+GB,2018-01-01,,0,,PWC_WHT_GB,TREATY_IT_GB,Il Regno Unito non applica ritenute sui dividendi (salvo distribuzioni di REIT e PAIF).
+NL,2018-01-01,,0.15,0.15,PWC_WHT_NL,TREATY_IT_NL,Ritenuta interna pari al limite della convenzione: nulla da recuperare.
+US,2018-01-01,,0.30,0.15,PWC_WHT_US,TREATY_IT_US,Con il modulo W-8BEN depositato presso il broker la ritenuta è applicata direttamente al 15%. Dividendi di REIT e RIC con regole proprie.

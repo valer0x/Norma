@@ -13,10 +13,13 @@ Formati e regole: `_schemas/` e `scripts/validate_data.py`.
 | `issuers/issuers.csv` | emittenti (Stati, organismi sovranazionali) con LEI dove disponibile | `issuers` |
 | `instruments/govt_it/*.csv` | BTP, BTP Italia, CCTeu, BOT | `instruments` |
 | `instruments/govt_foreign/*.csv` | titoli di Stato esteri, solo anagrafica | `instruments` |
+| `instruments/etf/*.csv` | ETF (per ora tre esempi: due UCITS irlandesi, uno statunitense) | `instruments` |
 | `coupons/<paese>/<ISIN>.csv` | calendario di cedole e rimborsi di un titolo | `coupon_schedules` |
 | `fiscal/tax_rules.yaml` | aliquote nel tempo per tipo di imposta, regime e contribuente | `tax_rules` |
 | `fiscal/countries_whitelist.csv` | appartenenza degli Stati alle liste (White List, Stati a regime privilegiato) nel tempo | `countries_whitelist` |
 | `fiscal/list_coverage.yaml` | da quale data ogni lista è ricostruita per intero | `list_coverage` |
+| `fiscal/fund_attributes.csv` | regime degli ETF (armonizzato o no) e quota in titoli di Stato nel tempo | `instrument_fiscal_attributes` |
+| `fiscal/dividend_withholding.csv` | ritenuta estera sui dividendi e limite della convenzione con l'Italia, per Stato | `dividend_withholding` |
 | `fx/ECB_REFERENCE/<VALUTA>.csv` | cambi di riferimento BCE giornalieri dal 2012 (`scripts/fetch_ecb_fx.py`) | `fx_rates` |
 | `fx/BDI_MONTHLY_AVG/<VALUTA>.csv` | medie mensili Banca d'Italia dal 2013 (`scripts/fetch_bdi_fx.py`) | `fx_rates` |
 | `_schemas/*.schema.json` | JSON Schema di ogni tipo di file | |
@@ -60,4 +63,15 @@ i file.
 - **CCTeu IT0005652828**: cedola in corso (15/10/2026 - 15/04/2027) non ancora caricata.
 - **Prezzi di emissione** ai fini fiscali (scarto di emissione): disponibili nelle fonti MEF, da
   caricare quando esisterà il dataset `instrument_fiscal_attributes`.
+- **ETF**: nessuna quota in titoli di Stato caricata (`govt_bond_share` vuoto): va presa dai
+  prospetti del gestore, semestre per semestre. Per gli ETF azionari è di fatto zero, ma
+  finché non è verificata l'API chiede di indicarla. Non coperti: regime transitorio 2014,
+  fondi non quotati, ETC/ETN (che sono redditi diversi, non OICR).
+- **Dividendi esteri** (`fiscal/dividend_withholding.csv`): sette Stati dal 1/1/2018. Ritenute
+  interne lette su PwC Worldwide Tax Summaries (fonte secondaria, da sostituire con le fonti
+  fiscali dei singoli Stati); limiti delle convenzioni dalle leggi di ratifica. Mancano Stati a
+  regime privilegiato (art. 47-bis TUIR), REIT/RIC e il credito d'imposta.
+- **Dal 2027** L. 77/1983, art. 10-ter, è abrogato (D.Lgs. 33/2025, art. 241) e il TUIR è
+  sostituito dal D.Lgs. 117/2026: le aliquote non cambiano, i riferimenti normativi delle
+  regole su fondi e dividendi sono da aggiornare articolo per articolo.
 - Vedi anche l'intestazione di `fiscal/tax_rules.yaml` per le regole non ancora coperte.

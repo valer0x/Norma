@@ -124,6 +124,26 @@ Regola: i test di `tests/integration` svuotano le tabelle in una transazione ann
 
 ---
 
+## 5. ETF, fondi esteri e azioni estere
+
+Obiettivo: coprire gli errori più frequenti dei dichiaranti fai da te.
+
+- [x] Migrazione `supabase/migrations/20261218030000_funds_and_foreign_dividends.sql` (18/12/2026,
+  **da applicare su Supabase**, poi `sync_db.py` per caricare i nuovi dati): ETF in
+  `rpc/instrument`, `rpc/fund_income`, `rpc/foreign_dividend`, tabella `dividend_withholding`.
+- [x] Dati: tre ETF di esempio, regime del fondo, ritenute estere e convenzioni di sette Stati.
+- [x] Test: `tests/unit/test_funds_dividends.py`, `tests/integration/test_sql_funds_dividends.py`.
+- [ ] Quote in titoli di Stato dai prospetti dei gestori (almeno per gli ETF obbligazionari più
+  diffusi) e altri ETF.
+- [ ] Altri Stati per i dividendi (Belgio, Danimarca, Irlanda, Canada, Giappone...) e ritenute
+  interne dalle fonti ufficiali dei singoli Stati invece che da PwC.
+- [ ] Smoke test dei due nuovi endpoint, dopo l'applicazione della migrazione.
+- [ ] Riferimenti normativi dal 2027 (D.Lgs. 33/2025 e nuovo TUIR).
+- [ ] Poi: ETC/ETN (redditi diversi, compensano le minusvalenze), obbligazioni estere e
+  sovranazionali, conti esteri, cripto.
+
+---
+
 ## Ordine consigliato
 
 1 (API, fatto) → 4 (smoke test, brevi) → 2 (documentazione) → 3 (webapp).

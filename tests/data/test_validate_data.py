@@ -302,3 +302,33 @@ def test_fx_unknown_rate_type_folder(data_dir: Path) -> None:
 def test_fx_file_name_must_be_a_currency_code(data_dir: Path) -> None:
     (data_dir / FX_USD).rename(data_dir / "fx/ECB_REFERENCE/usd.csv")
     assert_single_error(data_dir, "ISO 4217")
+
+
+# --- fondi e dividendi esteri -------------------------------------------------------
+
+
+def test_repository_fund_attributes_reference_etfs_only() -> None:
+    found = [i for i in errors(ROOT / "data") if "fund_attributes" in i.file]
+    assert found == []
+
+
+def test_fund_attributes_for_a_bond_are_rejected(data_dir: Path) -> None:
+    (data_dir / "fiscal" / "fund_attributes.csv").write_text(
+        "isin,fund_regime,govt_bond_share,valid_from,valid_to,source_id\n"
+        "IT000TEST015,UCITS,0.5,2020-01-01,,TEST_SOURCE\n",
+        encoding="utf-8",
+    )
+    found = errors(data_dir)
+    assert any("solo ETF" in i.message for i in found), found
+
+
+def test_dividend_withholding_rate_out_of_range(data_dir: Path) -> None:
+    (data_dir / "fiscal" / "dividend_withholding.csv").write_text(
+        "country_code,valid_from,valid_to,statutory_rate,treaty_rate,statutory_source_id,"
+        "treaty_source_id,notes\n"
+        "IT,2018-01-01,,30,0.15,TEST_SOURCE,TEST_SOURCE,\n",
+        encoding="utf-8",
+    )
+    messages = [i.message for i in errors(data_dir)]
+    assert any("fuori da [0, 1]" in m for m in messages), messages
+    assert any("non è uno Stato estero" in m for m in messages), messages

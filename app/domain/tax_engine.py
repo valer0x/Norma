@@ -16,6 +16,22 @@ from datetime import date
 
 REDUCED_GOVT = "REDUCED_GOVT"
 STANDARD = "STANDARD"
+# Proventi che concorrono al reddito complessivo: aliquote IRPEF per scaglioni,
+# che dipendono dal contribuente e non stanno in tax_rules.
+IRPEF_ORDINARY = "IRPEF_ORDINARY"
+
+# Regimi dei fondi (art. 10-ter L. 77/1983, fino al 31/12/2026)
+UCITS = "UCITS"  # comma 1: armonizzati, direttiva 2009/65/CE
+NON_UCITS_SUPERVISED = "NON_UCITS_SUPERVISED"  # comma 2: UE/SEE, gestore vigilato (2011/61/UE)
+NON_UCITS_UNSUPERVISED = "NON_UCITS_UNSUPERVISED"  # comma 6: tutti gli altri
+FUND_REGIMES = (UCITS, NON_UCITS_SUPERVISED, NON_UCITS_UNSUPERVISED)
+
+FUND_TAXED_AT_SOURCE = (
+    "proventi e guadagni da cessione o rimborso sono redditi di capitale (TUIR art. 44, "
+    "c. 1, lett. g) tassati con l'aliquota ordinaria, salvo la quota riferibile a titoli di "
+    "Stato ed equiparati (12,5%); le perdite sono redditi diversi e non si compensano con "
+    "questi guadagni"
+)
 
 # Da questa data l'aliquota ridotta si estende ai titoli degli enti territoriali
 # degli Stati White List (D.L. 66/2014, art. 3, c. 2, lett. b).
@@ -51,12 +67,18 @@ def classify_capital_income(
     issuer_whitelisted: bool | None,
     on: date,
     issuer_intl_org_ratified_it: bool = False,
+    fund_regime: str | None = None,
 ) -> Classification:
     """issuer_whitelisted: None se la White List non è ricostruita alla data.
 
     issuer_intl_org_ratified_it: organismo internazionale costituito con un accordo
     reso esecutivo in Italia (verificato sulla fonte dell'emittente).
+
+    fund_regime: per gli ETF, il regime del fondo alla data (UCITS,
+    NON_UCITS_SUPERVISED, NON_UCITS_UNSUPERVISED); None se non verificato.
     """
+    if instrument_class == "ETF":
+        return classify_fund(fund_regime)
     if instrument_class != "BOND":
         return Classification(None, f"regime fiscale per {instrument_class} non ancora supportato")
 
@@ -95,3 +117,23 @@ def classify_capital_income(
         return Classification(STANDARD, "obbligazione societaria")
 
     return Classification(None, f"regime per emittenti {issuer_type} non ancora verificato")
+
+
+def classify_fund(fund_regime: str | None) -> Classification:
+    """Regime dei proventi di un OICR (ETF) per una persona fisica non imprenditore."""
+    if fund_regime == UCITS:
+        return Classification(STANDARD, f"OICR armonizzato (UCITS): {FUND_TAXED_AT_SOURCE}")
+    if fund_regime == NON_UCITS_SUPERVISED:
+        return Classification(
+            STANDARD,
+            "OICR non armonizzato istituito in UE/SEE con gestore vigilato: "
+            f"{FUND_TAXED_AT_SOURCE}",
+        )
+    if fund_regime == NON_UCITS_UNSUPERVISED:
+        return Classification(
+            IRPEF_ORDINARY,
+            "OICR non armonizzato e non vigilato in UE/SEE (es. ETF statunitensi): i proventi "
+            "concorrono al reddito complessivo e sono tassati con le aliquote IRPEF per "
+            "scaglioni (L. 77/1983, art. 10-ter, c. 6)",
+        )
+    return Classification(None, "regime del fondo (armonizzato o no) non ancora verificato")

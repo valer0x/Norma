@@ -8,6 +8,10 @@
 #   DEFAULT       regime ordinario di bollo / IVAFE
 #   PRIVILEGED_TAX_STATE  IVAFE su prodotti detenuti in Stati a fiscalità privilegiata
 #
+# Fondi ed ETF (rpc/fund_income) e dividendi esteri (rpc/foreign_dividend) usano le righe
+# CAPITAL_INCOME STANDARD e REDUCED_GOVT qui sotto: nessun regime proprio. Gli ETF non
+# armonizzati e non vigilati (regime IRPEF_ORDINARY) non hanno un'aliquota fissa.
+#
 # Non ancora coperti (da verificare prima di inserirli):
 #   - periodo ante 2012 (non esisteva un'unica aliquota ordinaria: 12,5% e 27%)
 #   - IVAFE per soggetti diversi dalle persone fisiche (dal 2020, con tetto di 14.000 euro)

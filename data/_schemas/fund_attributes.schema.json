@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Attributi fiscali di un fondo",
+  "description": "Riga di data/fiscal/fund_attributes.csv (SCD2, [valid_from, valid_to)). Tabella instrument_fiscal_attributes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["isin", "fund_regime", "govt_bond_share", "valid_from", "valid_to", "source_id"],
+  "properties": {
+    "isin": {"type": "string", "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$"},
+    "fund_regime": {
+      "description": "UCITS = armonizzato (direttiva 2009/65/CE); NON_UCITS_SUPERVISED = non armonizzato, istituito in UE/SEE con gestore vigilato (direttiva 2011/61/UE); NON_UCITS_UNSUPERVISED = gli altri (es. ETF statunitensi)",
+      "enum": ["UCITS", "NON_UCITS_SUPERVISED", "NON_UCITS_UNSUPERVISED"]
+    },
+    "govt_bond_share": {
+      "description": "Quota media dell'attivo in titoli pubblici ed equiparati / white list (D.M. 13/12/2011), frazione: \"0.4\" = 40%. Vuota se non verificata",
+      "type": ["string", "null"],
+      "pattern": "^(0(\\.\\d+)?|1(\\.0+)?)$"
+    },
+    "valid_from": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "valid_to": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "source_id": {"type": "string", "pattern": "^[A-Z0-9_]{2,60}$"}
+  }
+}

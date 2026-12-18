@@ -42,7 +42,8 @@ def db() -> Iterator[Any]:
     try:
         connection.execute(
             "TRUNCATE sources, countries, reference_series, issuers, instruments, "
-            "list_coverage, countries_whitelist, tax_rules, coupon_schedules, fx_rates CASCADE"
+            "list_coverage, countries_whitelist, tax_rules, instrument_fiscal_attributes, "
+            "dividend_withholding, coupon_schedules, fx_rates CASCADE"
         )
         dataset, issues = load_and_validate(DATA)
         assert not [i for i in issues if i.level == "error"]
