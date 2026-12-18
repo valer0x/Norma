@@ -5,78 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Norma · Prova</title>
-<style>
-  :root{
-    --ink:#14213d; --muted:#5b6475; --line:#e3e6ec; --bg:#fbfaf7; --card:#ffffff;
-    --accent:#0b6e4f; --accent-ink:#ffffff; --soft:#eaf4ef; --warn:#8a4b00;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-  a{color:var(--accent)}
-  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-  header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-  .logo{font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
-  .logo span{color:var(--accent)}
-  nav a{margin-left:20px;text-decoration:none;color:var(--muted);font-size:15px}
-  .hero{padding:56px 0 40px}
-  .hero h1{font-size:clamp(34px,5.2vw,56px);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;max-width:820px}
-  .hero p.lead{font-size:20px;color:var(--muted);max-width:680px;margin:0 0 28px}
-  .btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--accent);font-size:16px;cursor:pointer}
-  .btn.primary{background:var(--accent);color:var(--accent-ink)}
-  .btn.ghost{color:var(--accent);background:transparent;margin-left:10px}
-  section{padding:56px 0;border-top:1px solid var(--line)}
-  h2{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
-  .sub{color:var(--muted);margin:0 0 28px;max-width:700px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-  .card h3{margin:0 0 8px;font-size:18px}
-  .card p{margin:0;color:var(--muted);font-size:16px}
-  /* demo */
-  .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
-  .demo form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .demo input,.demo select{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
-  .demo input[name=isin]{flex:1 1 220px;font-family:var(--mono);text-transform:uppercase}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}
-  .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-family:var(--mono)}
-  .result{display:none;border-top:1px solid var(--line);padding-top:18px}
-  .result.show{display:block}
-  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
-  .kv div{background:var(--bg);border-radius:10px;padding:12px 14px}
-  .kv b{display:block;font-size:13px;color:var(--muted);font-weight:500}
-  .kv span{font-size:19px;font-weight:700}
-  .big{color:var(--accent)}
-  .ref{font-size:14px;color:var(--muted)}
-  .err{color:var(--warn)}
-  pre{background:#14213d;color:#e8edf7;padding:16px 18px;border-radius:12px;overflow:auto;font:14px/1.5 var(--mono);margin:0}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .two h3{font-size:16px;margin:0 0 8px;color:var(--muted);font-weight:600}
-  .cover{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-  .cover ul{margin:0;padding-left:20px}
-  .cover li{margin:4px 0}
-  
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-  .tabs button{font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
-  .tabs button[aria-selected=true]{border-color:var(--accent);background:var(--soft);color:var(--accent)}
-  .panel{display:none}.panel.show{display:block}
-  .demo label.f{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
-  table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}
-  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
-  th{font-size:13px;color:var(--muted);font-weight:600}
-  .kv span.ref{font-size:14px;font-weight:400}
-  td.n{text-align:right;font-variant-numeric:tabular-nums}
-  ol.steps{padding-left:22px;margin:6px 0 14px}ol.steps li{margin:6px 0}
-  .call{margin-top:16px}.call b{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
-  footer{padding:36px 0 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
-  .disclaimer{background:#fff7ea;border:1px solid #f1dcb8;border-radius:12px;padding:14px 18px;font-size:15px;color:#5c3a00;margin-top:24px}
-</style>
+<meta name="theme-color" content="#1c3fd0">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="norma.css">
 </head>
 <body>
-<div class="wrap">
-<header class="top"><a class="logo" href="index.html">Nor<span>ma</span></a><span class="ref">Anteprima · accesso anticipato</span></header>
+<div class="band" style="padding-bottom:72px"><div class="wrap">
+<header class="top"><a class="logo" href="index.html">norma</a><span style="color:var(--blue-soft);font-size:15px">Anteprima · accesso anticipato</span></header>
 
-<h1 style="font-size:34px;letter-spacing:-.02em;margin:10px 0 6px">Prova Norma</h1>
-<p class="sub">Scheda di un titolo con il calendario cedole, calcolo IVAFE spiegato passo per passo, cambi ufficiali. Sotto ogni risultato trovi la chiamata API equivalente.</p>
+<h1 style="font-size:clamp(36px,4.6vw,52px);letter-spacing:-.03em;margin:24px 0 10px">Prova Norma</h1>
+<p class="sub" style="color:var(--blue-soft);font-size:19px">Scheda di un titolo con il calendario cedole, calcolo IVAFE spiegato passo per passo, cambi ufficiali. Sotto ogni risultato trovi la chiamata API equivalente.</p>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-p="p-isin">Titolo</button>
@@ -91,8 +29,8 @@
     <button class="btn primary" type="submit">Cerca</button>
   </form>
   <div class="chips">Esempi:
-    <span class="chip" data-isin="IT0005671273">BTP 2,85% 2031</span>
-    <span class="chip" data-isin="IT0005652828">IT0005652828</span>
+    <button type="button" class="chip" data-isin="IT0005671273">BTP 2,85% 2031</button>
+    <button type="button" class="chip" data-isin="IT0005652828">CCTeu 2034</button>
   </div>
   <div class="result" id="r-isin" aria-live="polite"></div>
 </div>
@@ -125,9 +63,12 @@
   <div class="result" id="r-fx" aria-live="polite"></div>
 </div>
 
-<div class="disclaimer">I dati sono forniti a scopo informativo e non costituiscono consulenza fiscale. Ogni risultato riporta la propria fonte: verificala prima di usarlo in una dichiarazione.</div>
-<footer>Norma · anteprima riservata · <a href="privacy.html">Informativa privacy</a> · Nessun cookie.</footer>
-</div>
+</div></div>
+
+<div class="night"><div class="wrap" style="padding-top:40px">
+<div class="disclaimer" style="margin-top:0">I dati sono forniti a scopo informativo e non costituiscono consulenza fiscale. Ogni risultato riporta la propria fonte: verificala prima di usarlo in una dichiarazione.</div>
+<footer style="border-top:0"><span>Norma · anteprima riservata</span><a href="privacy.html">Informativa privacy</a><span>Nessun cookie.</span></footer>
+</div></div>
 
 <script>
 const BASE = "https://jqpqkvipymhhytggxirh.supabase.co/rest/v1/rpc/";
