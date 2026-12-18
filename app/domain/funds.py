@@ -1,6 +1,7 @@
 """Proventi e perdite di un OICR (ETF, fondo) per una persona fisica non imprenditore.
 
-Regole (fino al 31/12/2026: L. 77/1983, art. 10-ter; TUIR artt. 44, 67 e 68; D.M. 13/12/2011):
+Regole (fino al 31/12/2026: L. 77/1983, art. 10-ter; TUIR artt. 44, 67 e 68; dal 2027:
+D.Lgs. 33/2025, art. 59; D.Lgs. 117/2026, artt. 46, 76 e 77; sempre D.M. 13/12/2011):
 
 * OICR armonizzati (UCITS) e non armonizzati UE/SEE con gestore vigilato: proventi
   periodici e guadagni da cessione o rimborso sono redditi di capitale, tassati con
@@ -26,6 +27,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
+from app.domain.legal_refs import law_ref
 from app.domain.tax_engine import FUND_REGIMES, NON_UCITS_UNSUPERVISED
 
 CENT = Decimal("0.01")
@@ -39,12 +41,17 @@ GOVT_TAXABLE_FRACTION: tuple[tuple[date, Decimal], ...] = (
 )
 FIRST_COVERED_DAY = GOVT_TAXABLE_FRACTION[0][0]
 
-LOSS_NOTE = (
-    "Perdita: reddito diverso (TUIR art. 67, c. 1, lett. c-ter). Si compensa solo con "
-    "plusvalenze e altri redditi diversi (azioni, obbligazioni, ETC, derivati) dell'anno o "
-    "dei quattro successivi (art. 68, c. 5), non con i guadagni di ETF e fondi, che sono "
-    "redditi di capitale."
-)
+
+def loss_note(on: date) -> str:
+    return (
+        f"Perdita: reddito diverso ({law_ref('OICR_LOSS', on)}). Si compensa solo con "
+        "plusvalenze e altri redditi diversi (azioni, obbligazioni, ETC, derivati) dell'anno o "
+        f"dei quattro successivi ({law_ref('LOSS_CARRY_FORWARD', on)}), non con i guadagni di "
+        "ETF e fondi, che sono redditi di capitale."
+    )
+
+
+LOSS_NOTE = loss_note(date(2026, 12, 31))
 IRPEF_NOTE = (
     "Il provento concorre al reddito complessivo: si dichiara nel modello Redditi e si tassa "
     "con le aliquote IRPEF per scaglioni del contribuente, qui non calcolate."
@@ -104,7 +111,7 @@ def fund_income(
     if fund_regime == NON_UCITS_UNSUPERVISED:
         if amount < 0:
             return FundResult(
-                "LOSS", amount, None, None, deductible_loss=-amount, notes=[LOSS_NOTE]
+                "LOSS", amount, None, None, deductible_loss=-amount, notes=[loss_note(on)]
             )
         return FundResult("INCOME", amount, None, None, taxable=amount, notes=[IRPEF_NOTE])
 
@@ -127,7 +134,7 @@ def fund_income(
             govt_bond_share,
             fraction,
             deductible_loss=_cents(base),
-            notes=[LOSS_NOTE],
+            notes=[loss_note(on)],
         )
     tax = _cents(base * standard_rate)
     return FundResult(

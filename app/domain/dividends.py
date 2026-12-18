@@ -4,13 +4,15 @@
   subito il limite della convenzione (es. W-8BEN per gli Stati Uniti). L'eccedenza sul
   limite della convenzione si recupera solo chiedendo il rimborso a quello Stato.
 * In Italia: con un intermediario italiano, ritenuta del 26% sul dividendo al netto della
-  ritenuta estera (D.P.R. 600/1973, art. 27, c. 4). Senza intermediario (quadro RM),
-  per l'Agenzia l'imposta sostitutiva si applica al lordo (interpello 111/2020).
-* Il credito per le imposte estere (art. 165 TUIR) non spetta per l'Agenzia sui redditi
-  tassati a titolo d'imposta; Cass. 25698/2022 lo ha riconosciuto in base alla convenzione
-  con gli Stati Uniti. Norma non lo calcola.
-* Non coperto: società residenti in Stati a regime fiscale privilegiato (TUIR art. 47-bis),
-  partecipazioni qualificate ante 2018, dividendi di REIT/RIC.
+  ritenuta estera (D.P.R. 600/1973, art. 27, c. 4; dal 2027 D.Lgs. 33/2025, art. 55,
+  c. 6-7). Senza intermediario (quadro RM), per l'Agenzia l'imposta sostitutiva si applica
+  al lordo (interpello 111/2020).
+* Il credito per le imposte estere (art. 165 TUIR; dal 2027 art. 185 D.Lgs. 117/2026) non
+  spetta per l'Agenzia sui redditi tassati a titolo d'imposta; Cass. 25698/2022 lo ha
+  riconosciuto in base alla convenzione con gli Stati Uniti. Norma non lo calcola.
+* Non coperto: società residenti in Stati a regime fiscale privilegiato (TUIR art. 47-bis;
+  dal 2027 art. 162 D.Lgs. 117/2026), partecipazioni qualificate ante 2018, dividendi di
+  REIT/RIC.
 """
 
 from __future__ import annotations

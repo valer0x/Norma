@@ -16,7 +16,11 @@
 #   - periodo ante 2012 (non esisteva un'unica aliquota ordinaria: 12,5% e 27%)
 #   - IVAFE per soggetti diversi dalle persone fisiche (dal 2020, con tetto di 14.000 euro)
 #   - esenzione bollo per buoni fruttiferi postali fino a 5.000 euro
-#   - nuovo TUIR (D.Lgs. 117/2026) dal 2027 per le aliquote sui redditi
+#
+# Dal 1-1-2027 i riferimenti seguono il nuovo TUIR (D.Lgs. 117/2026) e il testo unico
+# versamenti e riscossione (D.Lgs. 33/2025): aliquote invariate, nuove righe solo per il
+# riferimento normativo. D.L. 138/2011, art. 2, c. 6-7 e D.L. 66/2014, art. 3 non sono
+# abrogati (D.Lgs. 117/2026, art. 376; D.Lgs. 33/2025, art. 241).
 
 # --- Redditi di capitale ----------------------------------------------------
 - tax_type: CAPITAL_INCOME
@@ -36,7 +40,7 @@
   taxpayer_type: ANY
   rate: "0.26"
   valid_from: 2014-07-01
-  valid_to: null
+  valid_to: 2027-01-01
   description: >-
     Aliquota del 26% sugli interessi maturati dal 1-7-2014, qualunque sia la data di
     emissione del titolo.
@@ -44,11 +48,25 @@
   source_id: ADE_CIRC_19E_2014
 
 - tax_type: CAPITAL_INCOME
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.26"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: >-
+    26%, invariato. Le ritenute e l'imposta sostitutiva del 26% sono ora scritte nel testo
+    unico versamenti e riscossione.
+  legal_ref: >-
+    D.L. 66/2014 (conv. L. 89/2014), art. 3, comma 1; D.Lgs. 33/2025, artt. 55, 58, 59 e
+    63, comma 1
+  source_id: DLGS_33_2025
+
+- tax_type: CAPITAL_INCOME
   regime_code: REDUCED_GOVT
   taxpayer_type: ANY
   rate: "0.125"
   valid_from: 2012-01-01
-  valid_to: null
+  valid_to: 2027-01-01
   description: >-
     12,5% su titoli di Stato italiani ed equiparati e su titoli di Stati white list; dal
     1-7-2014 anche sui titoli dei loro enti territoriali. Aliquota invariata dal 2012.
@@ -56,6 +74,21 @@
     D.L. 138/2011, art. 2, comma 7, lett. a) e b); D.L. 66/2014, art. 3, comma 2,
     lett. a) e b); D.Lgs. 239/1996, art. 2, comma 1-bis
   source_id: ADE_CIRC_19E_2014
+
+- tax_type: CAPITAL_INCOME
+  regime_code: REDUCED_GOVT
+  taxpayer_type: ANY
+  rate: "0.125"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: >-
+    12,5% invariato su titoli di Stato italiani ed equiparati, titoli di Stati white list e
+    dei loro enti territoriali; l'imposta sostitutiva è ora nel testo unico versamenti e
+    riscossione (art. 63, già art. 2 D.Lgs. 239/1996).
+  legal_ref: >-
+    D.L. 138/2011, art. 2, comma 7, lett. a) e b); D.L. 66/2014, art. 3, comma 2,
+    lett. a) e b); D.Lgs. 33/2025, art. 63, commi 1 e 2
+  source_id: DLGS_33_2025
 
 # --- Redditi diversi (plusvalenze) -----------------------------------------
 - tax_type: CAPITAL_GAIN
@@ -73,22 +106,44 @@
   taxpayer_type: ANY
   rate: "0.26"
   valid_from: 2014-07-01
-  valid_to: null
+  valid_to: 2027-01-01
   description: Aliquota del 26% sulle plusvalenze realizzate dal 1-7-2014.
   legal_ref: D.L. 66/2014 (conv. L. 89/2014), art. 3, comma 1
   source_id: ADE_CIRC_19E_2014
+
+- tax_type: CAPITAL_GAIN
+  regime_code: STANDARD
+  taxpayer_type: ANY
+  rate: "0.26"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: 26% invariato; l'imposta sostitutiva sui redditi diversi è ora nel nuovo TUIR.
+  legal_ref: D.Lgs. 117/2026, art. 304, comma 1
+  source_id: DLGS_117_2026_TUIR
 
 - tax_type: CAPITAL_GAIN
   regime_code: REDUCED_GOVT
   taxpayer_type: ANY
   rate: "0.125"
   valid_from: 2012-01-01
-  valid_to: null
+  valid_to: 2027-01-01
   description: >-
     12,5% sulle plusvalenze (art. 67, c. 1, lett. c-ter TUIR) relative a titoli di Stato
     ed equiparati e a titoli di Stati white list.
   legal_ref: D.L. 138/2011, art. 2, comma 7; D.L. 66/2014, art. 3, comma 2, lett. a)
   source_id: ADE_CIRC_19E_2014
+
+- tax_type: CAPITAL_GAIN
+  regime_code: REDUCED_GOVT
+  taxpayer_type: ANY
+  rate: "0.125"
+  valid_from: 2027-01-01
+  valid_to: null
+  description: >-
+    12,5% invariato sulle plusvalenze (art. 76, c. 1, lett. f, nuovo TUIR) relative a
+    titoli di Stato ed equiparati e a titoli di Stati white list.
+  legal_ref: D.L. 138/2011, art. 2, comma 7; D.L. 66/2014, art. 3, comma 2, lett. a)
+  source_id: DLGS_117_2026_TUIR
 
 # --- Imposta di bollo su comunicazioni relative a prodotti finanziari --------
 # "LEGAL_ENTITY" indica i clienti diversi dalle persone fisiche.

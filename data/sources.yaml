@@ -27,6 +27,22 @@
     Tariffa parte I art. 9 (bollo) e art. 168 (IVAFE). Applicazione dal 1-1-2027
     (rinvio disposto dal D.L. 200/2025).
 
+- source_id: DLGS_33_2025
+  publisher: NORMATTIVA
+  title: D.Lgs. 24 marzo 2025, n. 33 - testo unico in materia di versamenti e di riscossione
+  legal_ref: D.Lgs. 33/2025 (G.U. n. 71 del 26-3-2025, S.O. n. 8)
+  url: https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2025-03-24;33
+  published_on: "2025-03-26"
+  notes: >-
+    Si applica dal 1-1-2027 (art. 243, come modificato dal D.L. 200/2025, art. 4, c. 4);
+    l'art. 241 abroga dalla stessa data gli artt. 23-30 del D.P.R. 600/1973, gli artt. 1-9 e
+    11 del D.Lgs. 239/1996 e l'art. 10-ter della L. 77/1983. Corrispondenze usate da Norma
+    (verificate su Normattiva il 18-12-2026): art. 55, c. 6-7 = art. 27, c. 4, D.P.R.
+    600/1973 (dividendi esteri al netto della ritenuta estera); art. 58 = art. 26-quinquies
+    D.P.R. 600/1973; art. 59 = art. 10-ter L. 77/1983; art. 63 = art. 2 D.Lgs. 239/1996
+    (imposta sostitutiva 26% / 12,5% su obbligazioni e titoli di Stato); art. 71, c. 4,
+    lett. c) = art. 11, c. 4, lett. c), D.Lgs. 239/1996 (White List).
+
 - source_id: NORMATTIVA_DLGS_461_1997_ART12
   publisher: NORMATTIVA
   title: D.Lgs. 21 novembre 1997, n. 461, art. 12 (titoli di organismi internazionali equiparati ai titoli di Stato)
@@ -42,7 +58,13 @@
   legal_ref: D.Lgs. 117/2026 (G.U. n. 152 del 3-7-2026, S.O. n. 26/L)
   url: https://www.normattiva.it/eli/id/2026/07/03/26G00131/CONSOLIDATED
   published_on: "2026-07-03"
-  notes: Applicazione dal 1-1-2027 (art. 377). Art. 46, c. 4 riprende l'art. 12, c. 13-bis, D.Lgs. 461/1997.
+  notes: >-
+    Applicazione dal 1-1-2027 (art. 377); l'art. 376 abroga dalla stessa data gli artt. 1-191
+    del TUIR 1986. Corrispondenze usate da Norma (verificate su Normattiva il 18-12-2026):
+    art. 46, c. 1, lett. h) = art. 44, c. 1, lett. g) (proventi OICR); art. 46, c. 4 = art.
+    12, c. 13-bis, D.Lgs. 461/1997; art. 76, c. 1, lett. f) = art. 67, c. 1, lett. c-ter);
+    art. 77, c. 6 = art. 68, c. 5; art. 162 = art. 47-bis; art. 185 = art. 165; art. 304
+    = art. 5 D.Lgs. 461/1997 (imposta sostitutiva 26% sui redditi diversi).
 
 - source_id: ADE_CIRC_11E_2012
   publisher: AGENZIA_ENTRATE
@@ -304,8 +326,9 @@
     vigilato secondo la direttiva 2011/61/UE. Comma 2-bis: quota di proventi riferibile ai
     titoli pubblici (D.M. 13/12/2011). Comma 6: proventi degli altri OICR esteri concorrono
     al reddito complessivo. Articolo abrogato dall'art. 241 del D.Lgs. 33/2025 (testo unico
-    versamenti e riscossione) con effetto dal 1-1-2027: dal 2027 i riferimenti sono in quel
-    testo unico e nel nuovo TUIR (D.Lgs. 117/2026), da verificare articolo per articolo.
+    versamenti e riscossione) con effetto dal 1-1-2027. Dal 2027: D.Lgs. 33/2025, art. 59
+    (commi 1 e 2 = vecchi commi 1 e 2; comma 3 = comma 2-bis; commi 9 e 10 = comma 6),
+    verificato su Normattiva il 18-12-2026.
 
 - source_id: MEF_DM_2011_12_13
   publisher: MEF

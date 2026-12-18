@@ -141,7 +141,11 @@ Obiettivo: coprire gli errori più frequenti dei dichiaranti fai da te.
 - [ ] Altri Stati per i dividendi (Belgio, Danimarca, Irlanda, Canada, Giappone...) e ritenute
   interne dalle fonti ufficiali dei singoli Stati invece che da PwC.
 - [ ] Smoke test dei due nuovi endpoint, dopo l'applicazione della migrazione.
-- [ ] Riferimenti normativi dal 2027 (D.Lgs. 33/2025 e nuovo TUIR).
+- [x] Riferimenti normativi dal 2027 (D.Lgs. 33/2025 e nuovo TUIR D.Lgs. 117/2026): migrazione
+  `20261218060000_legal_refs_2027.sql` (`norma_private.law_ref`, replica in
+  `app/domain/legal_refs.py`) e nuove righe di `tax_rules` dal 1/1/2027 (aliquote invariate).
+  Corrispondenze verificate su Normattiva il 18/12/2026, elencate nelle fonti
+  `DLGS_33_2025` e `DLGS_117_2026_TUIR`.
 - [ ] Poi: ETC/ETN (redditi diversi, compensano le minusvalenze), obbligazioni estere e
   sovranazionali, conti esteri, cripto.
 

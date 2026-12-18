@@ -72,6 +72,7 @@ app/
     ivafe.py           periodo di detenzione, mese del cambio, calcolo IVAFE
     funds.py           proventi e perdite di ETF e fondi (quota titoli di Stato al 12,5%)
     dividends.py       dividendi esteri: ritenuta estera, convenzione, 26% italiano
+    legal_refs.py      riferimenti normativi prima e dopo i testi unici del 2027
     isin.py, lei.py    check digit ISIN (Luhn) e LEI (MOD 97-10)
 data/                dataset versionati + JSON Schema in data/_schemas/ (vedi data/README.md)
 supabase/migrations/ schema PostgreSQL (>= 15) in migrazioni versionate, le stesse su Supabase e in locale:
@@ -269,6 +270,12 @@ per persone fisiche non imprenditori:
   netto finale. Stati coperti dal 2018: Stati Uniti, Germania, Francia, Svizzera, Paesi Bassi,
   Spagna, Regno Unito. Il credito d'imposta per le imposte estere non viene calcolato (vedi le
   note della risposta).
+
+Dal 1° gennaio 2027 le norme citate nelle risposte (`reason`, `notes`, `legal_ref`) sono quelle
+del nuovo TUIR (D.Lgs. 117/2026) e del testo unico versamenti e riscossione (D.Lgs. 33/2025);
+per eventi fino al 31/12/2026 restano le vecchie (TUIR 1986, L. 77/1983, D.P.R. 600/1973).
+Le aliquote non cambiano. Corrispondenze in `app/domain/legal_refs.py` e
+`supabase/migrations/20261218060000_legal_refs_2027.sql`.
 
 ### Errori
 

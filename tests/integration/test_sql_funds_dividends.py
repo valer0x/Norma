@@ -303,3 +303,37 @@ def test_no_intermediary_note(db: Any) -> None:
 def test_foreign_dividend_errors(db: Any, args: str, status: int, code: str) -> None:
     got_status, err = problem(db, f"public.foreign_dividend({args})")
     assert (got_status, err["code"]) == (status, code)
+
+
+# --- Riferimenti normativi dal 2027 ---------------------------------------------
+
+
+def test_law_ref_matches_python(db: Any) -> None:
+    from app.domain.legal_refs import LAW_REFS, law_ref
+
+    for key in LAW_REFS:
+        for on in (date(2026, 12, 31), date(2027, 1, 1)):
+            sql = call(db, "to_jsonb(norma_private.law_ref(%s, %s::date))", key, on)
+            assert sql == law_ref(key, on), (key, on)
+
+
+def test_notes_cite_new_codes_from_2027(db: Any) -> None:
+    loss = call(db, "public.fund_income(-100, %s, 0, as_of => '2027-03-01'::date)", VWCE)
+    assert "D.Lgs. 117/2026, art. 76, c. 1, lett. f" in loss["notes"][0]
+    div = call(db, "public.foreign_dividend(100, 'US', '2027-03-01'::date)")
+    assert "D.Lgs. 33/2025, art. 55, c. 6 e 7" in div["notes"][0]
+    assert any("art. 185" in n for n in div["notes"])
+    spy = call(db, "public.instrument(%s, '2027-03-01'::date)", SPY)
+    assert "D.Lgs. 33/2025, art. 59" in spy["tax"]["reason"]
+    old = call(db, "public.foreign_dividend(100, 'US', '2026-12-31'::date)")
+    assert "D.P.R. 600/1973, art. 27, c. 4" in old["notes"][0]
+
+
+def test_rates_unchanged_in_2027_with_new_legal_ref(db: Any) -> None:
+    body = call(db, "public.fund_income(1000, %s, 0, as_of => '2027-03-01'::date)", VWCE)
+    assert body["tax"] == D("260.00")
+    assert body["rate"]["valid_from"] == "2027-01-01"
+    assert "D.Lgs. 33/2025" in body["rate"]["legal_ref"]
+    btp = call(db, "public.instrument(%s, '2027-03-01'::date)", BTP)
+    assert btp["tax"]["capital_income"]["rate"] == D("0.125")
+    assert "D.Lgs. 33/2025, art. 63" in btp["tax"]["capital_income"]["legal_ref"]

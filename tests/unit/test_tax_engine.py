@@ -109,4 +109,5 @@ def test_ratified_international_organisation_is_reduced(on: date) -> None:
         issuer_intl_org_ratified_it=True,
     )
     assert result.regime == REDUCED_GOVT
-    assert "13-bis" in result.reason
+    expected = "13-bis" if on < date(2027, 1, 1) else "D.Lgs. 117/2026, art. 46, c. 4"
+    assert expected in result.reason
