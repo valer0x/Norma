@@ -7,6 +7,7 @@
 <title>Norma · Prova</title>
 <meta name="theme-color" content="#1c3fd0">
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231c3fd0%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial,sans-serif%27 font-size=%2720%27 font-weight=%27700%27 fill=%27%23fff%27 text-anchor=%27middle%27%3En%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="norma.css">
 </head>
 <body>
@@ -106,7 +107,7 @@
 <div class="demo panel" id="p-fx" role="tabpanel">
   <form id="f-fx">
     <label class="f">Valuta<select name="currency"></select></label>
-    <label class="f">Alla data<input name="as_of" type="date"></label>
+    <label class="f">Alla data<input name="as_of" type="date" value="2025-12-31"></label>
     <label class="f">Tipo<select name="rate_type">
       <option value="ECB_REFERENCE">Cambio di riferimento BCE (giornaliero)</option>
       <option value="BDI_MONTHLY_AVG">Media mensile Banca d'Italia</option>
@@ -129,7 +130,7 @@ const KEY = "sb_publishable_QeI_5oa2-cLWtH0ftpFOOg_wfcUKcvF"; // chiave pubblica
 const CCY = ["USD","GBP","CHF","JPY","CAD","AUD","SEK","NOK","DKK","HKD","SGD","CNY"];
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num = (v, d = 2) => v == null ? "n.d." : Number(v).toLocaleString("it-IT", {minimumFractionDigits: d, maximumFractionDigits: d});
+const num = (v, d = 2) => v == null ? "n.d." : Number(v).toLocaleString("it-IT", {minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always"});
 const eur = v => v == null ? "n.d." : num(v) + " €";
 const pct = r => r == null ? "n.d." : (Number(r) * 100).toLocaleString("it-IT", {maximumFractionDigits: 3}) + "%";
 const mille = r => (Number(r) * 1000).toLocaleString("it-IT") + " per mille";
@@ -170,7 +171,7 @@ async function lookup(){
     const flows = b.ok && Array.isArray(b.j) ? b.j : [];
     ri.innerHTML = `
       <h3 style="margin:0 0 4px">${esc(j.name)}</h3>
-      <p class="ref" style="margin:0 0 14px">${esc(j.isin)} · ${esc(j.issuer?.name)} · ${fd ? `quotato dal ${dIt(j.issue_date)}` : `emesso il ${dIt(j.issue_date)}, scade il ${dIt(j.maturity_date)}`} · dati alla data del ${dIt(j.as_of)}</p>
+      <p class="ref" style="margin:0 0 14px">${esc(j.isin)} · ${esc(j.issuer?.name)} · ${fd ? (j.issue_date ? `quotato dal ${dIt(j.issue_date)}` : "fondo") : `emesso il ${dIt(j.issue_date)}, scade il ${dIt(j.maturity_date)}`} · dati alla data del ${dIt(j.as_of)}</p>
       <div class="kv">
         ${fd ? `<div><b>Tipo di fondo</b><span>${esc(REGIMES[fd.fund_regime] || fd.fund_regime)}</span><br><span class="ref">domicilio ${esc(fd.domicile)}</span></div>
         <div><b>Aliquota su proventi e guadagni</b><span class="big">${ci ? pct(ci.rate) : "IRPEF"}</span>${ci ? "" : `<br><span class="ref">aliquote per scaglioni</span>`}</div>
@@ -194,6 +195,7 @@ document.querySelectorAll("#p-isin .chip").forEach(c => c.addEventListener("clic
 
 const REGIMES = {UCITS: "ETF europeo (UCITS)", NON_UCITS_SUPERVISED: "Fondo UE non UCITS vigilato", NON_UCITS_UNSUPERVISED: "Fondo non vigilato (es. ETF americano)"};
 const COUNTRIES = {US: "Stati Uniti", DE: "Germania", FR: "Francia", CH: "Svizzera", NL: "Paesi Bassi", ES: "Spagna", GB: "Regno Unito"};
+const IN_COUNTRY = {US: "negli Stati Uniti", DE: "in Germania", FR: "in Francia", CH: "in Svizzera", NL: "nei Paesi Bassi", ES: "in Spagna", GB: "nel Regno Unito"};
 function showTab(id){
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.p === id));
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("show", p.id === id));
@@ -254,7 +256,7 @@ fd.addEventListener("submit", async e => {
   try{
     const res = await call("foreign_dividend", {gross: fd.gross.value, country: fd.country.value, intermediary: fd.intermediary.value, treaty_at_source: fd.treaty.value, as_of: fd.as_of.value});
     if (!res.ok) return fail(rd, res);
-    const j = res.j, fo = j.foreign, it = j.italy, name = COUNTRIES[j.country] || j.country;
+    const j = res.j, fo = j.foreign, it = j.italy, where = IN_COUNTRY[j.country] || ("in " + j.country);
     rd.innerHTML = `
       <div class="kv">
         <div><b>Ti resta</b><span class="big">${num(j.net)}</span></div>
@@ -263,7 +265,7 @@ fd.addEventListener("submit", async e => {
       </div>
       <h3 style="font-size:16px;margin:4px 0 0">Il calcolo, passo per passo</h3>
       <ol class="steps">
-        <li>Ritenuta in ${esc(name)}: ${fo.applied_rate === fo.statutory_rate ? `aliquota interna ${pct(fo.statutory_rate)}` : `aliquota della convenzione ${pct(fo.applied_rate)} invece del ${pct(fo.statutory_rate)}`} → ${num(j.gross)} × ${pct(fo.applied_rate)} = <b>${num(fo.tax)}</b></li>
+        <li>Ritenuta ${esc(where)}: ${fo.applied_rate === fo.statutory_rate ? `aliquota interna ${pct(fo.statutory_rate)}` : `aliquota della convenzione ${pct(fo.applied_rate)} invece del ${pct(fo.statutory_rate)}`} → ${num(j.gross)} × ${pct(fo.applied_rate)} = <b>${num(fo.tax)}</b></li>
         ${fo.treaty_rate != null && Number(fo.refundable) > 0 ? `<li>La convenzione con l'Italia limita la ritenuta al ${pct(fo.treaty_rate)}: la differenza (${num(fo.refundable)}) si chiede indietro allo Stato estero, non in Italia.</li>` : ""}
         <li>In Italia: ${it.intermediary ? "la banca o il broker italiano applica il 26% su quanto arriva dopo la ritenuta estera" : "lo dichiari tu nel quadro RM, con il 26% sul dividendo lordo (indicazione dell'Agenzia delle Entrate)"} → ${num(it.base)} × ${pct(it.rate.rate)} = <b>${num(it.tax)}</b></li>
         <li>Netto: ${num(j.gross)} − ${num(fo.tax)} − ${num(it.tax)} = <b>${num(j.net)}</b></li>

@@ -40,6 +40,7 @@ nav a.pill{background:#fff;color:var(--ink) !important;padding:9px 18px;border-r
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 input,select{min-height:48px}
+input[type=radio],input[type=checkbox]{min-height:0;width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}
 
 /* scheda demo */
 .demo{background:#fff;color:var(--ink);border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(6,16,64,.25)}
@@ -48,6 +49,7 @@ input,select{min-height:48px}
 .demo input,.demo select{padding:10px 14px;border:1.5px solid #c9d2ee;border-radius:12px;background:#fff}
 .demo input:focus,.demo select:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
 .demo input[name=isin]{flex:1 1 200px;font-family:var(--mono);text-transform:uppercase}
+.demo input::placeholder{text-transform:none;font-family:var(--font)}
 .demo label.f{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:14px;color:var(--muted)}
 .chip{font:inherit;font-size:14px;border:0;background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:36px}
@@ -97,13 +99,13 @@ section + section{padding-top:8px}
 .night .sub{color:#c8d3ff}
 .signup{padding:72px 0 56px}
 .signup form{max-width:760px}
-.signup label{display:block;font-weight:600;margin:18px 0 6px;font-size:15px}
+.signup label,.signup .lbl{display:block;font-weight:600;margin:18px 0 6px;font-size:15px}
 .signup input[type=email],.signup textarea{width:100%;padding:12px 16px;border:0;border-radius:14px;background:#fff}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts label{display:inline-flex;align-items:center;gap:8px;font-weight:400;margin:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
 .opts label:has(input:checked){background:#fff;color:var(--ink)}
 .consent{display:flex !important;gap:10px;align-items:flex-start;font-weight:400 !important;font-size:15px}
-.consent input{margin-top:5px;min-height:0}
+.consent input{margin-top:4px}
 .hp{position:absolute;left:-9999px}
 .msg{margin-top:14px;font-weight:600}
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -129,5 +131,6 @@ ol.steps{padding-left:22px;margin:6px 0 14px}ol.steps li{margin:6px 0}
   .hero{padding:16px 0 56px;gap:32px}
   .trow{grid-template-columns:1fr;gap:4px}
   .axis{margin-left:0}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;padding:14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}

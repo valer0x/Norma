@@ -7,6 +7,7 @@
 <meta name="description" content="Aliquote, White List, ETF, dividendi esteri, cambi BCE e Banca d'Italia, IVAFE: Norma dice quale regola valeva per un titolo a una certa data, con la fonte normativa. Per sviluppatori, commercialisti e investitori.">
 <meta name="theme-color" content="#1c3fd0">
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231c3fd0%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial,sans-serif%27 font-size=%2720%27 font-weight=%27700%27 fill=%27%23fff%27 text-anchor=%27middle%27%3En%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="norma.css">
 </head>
 <body>
@@ -145,16 +146,16 @@
       <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" placeholder="nome@esempio.it" required>
 
-      <label>Chi sei</label>
-      <div class="opts">
+      <p class="lbl" id="lbl-profile">Chi sei</p>
+      <div class="opts" role="radiogroup" aria-labelledby="lbl-profile">
         <label><input type="radio" name="profile" value="developer"> Sviluppatore</label>
         <label><input type="radio" name="profile" value="accountant"> Commercialista o CAF</label>
         <label><input type="radio" name="profile" value="investor"> Investitore</label>
         <label><input type="radio" name="profile" value="other"> Altro</label>
       </div>
 
-      <label>Cosa ti servirebbe di più</label>
-      <div class="opts">
+      <p class="lbl" id="lbl-interests">Cosa ti servirebbe di più</p>
+      <div class="opts" role="group" aria-labelledby="lbl-interests">
         <label><input type="checkbox" name="interests" value="etf"> ETF e fondi</label>
         <label><input type="checkbox" name="interests" value="stocks"> Azioni</label>
         <label><input type="checkbox" name="interests" value="corporate_bonds"> Obbligazioni societarie</label>
