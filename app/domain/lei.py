@@ -1,6 +1,6 @@
 """LEI (ISO 17442): 18 alfanumerici + 2 check digit, ISO 7064 MOD 97-10.
 
-Stessa logica della funzione SQL ``lei_is_valid`` in db/schema.sql.
+Stessa logica della funzione SQL ``lei_is_valid`` in supabase/migrations.
 """
 
 from __future__ import annotations

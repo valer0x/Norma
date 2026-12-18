@@ -10,7 +10,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import Response
 
 from app import repositories as repo
@@ -36,9 +36,46 @@ from app.schemas import (
 router = APIRouter(prefix="/api/v1")
 
 Conn = Annotated[Connection, Depends(get_conn)]
+
+
+def _examples(*items: tuple[str, object, str]) -> dict[str, Any]:
+    """Esempi per la documentazione interattiva (/docs): il primo è quello precompilato."""
+    return {key: {"summary": summary, "value": value} for key, value, summary in items}
+
+
+def _scenarios(*items: tuple[str, str]) -> str:
+    """Elenco di chiamate pronte da aprire nel browser, mostrato in /docs."""
+    return "Esempi pronti:\n\n" + "\n".join(f"- [{label}](/api/v1/{url})" for label, url in items)
+
+
+ISIN_EXAMPLES = _examples(
+    ("btp", "IT0005671273", "BTP 2,85% 2031 (titolo di Stato italiano)"),
+    ("bund", "DE000BU2Z031", "Bund 2,60% 2034 (Germania, White List)"),
+    ("bono", "ES0000012P33", "Obligaciones 3,20% 2035 (Spagna, White List)"),
+    ("ccteu", "IT0005652828", "CCTeu 2034 (tasso variabile)"),
+    ("btp_italia", "IT0005648248", "BTP Italia 2032 (indicizzato all'inflazione)"),
+    ("bot", "IT0005674335", "BOT 12 mesi (già scaduto)"),
+)
+DATE_EXAMPLES = _examples(
+    ("oggi", "2026-06-15", "Una data recente"),
+    ("aliquota_20", "2014-06-30", "Ultimo giorno dell'aliquota ordinaria al 20%"),
+    ("sabato", "2026-01-03", "Un sabato (per i cambi: vale il venerdì)"),
+    ("prima_white_list", "1996-09-18", "Prima della White List: risposta 'non lo so'"),
+)
+CURRENCY_EXAMPLES = _examples(
+    ("usd", "USD", "Dollaro USA"),
+    ("chf", "CHF", "Franco svizzero"),
+    ("gbp", "GBP", "Sterlina"),
+    ("jpy", "JPY", "Yen"),
+)
+
 AsOf = Annotated[
     date | None,
-    Query(alias="date", description="Data di riferimento AAAA-MM-GG (default: oggi, ora italiana)"),
+    Query(
+        alias="date",
+        description="Data di riferimento AAAA-MM-GG (default: oggi, ora italiana)",
+        openapi_examples=DATE_EXAMPLES,
+    ),
 ]
 Format = Annotated[
     Literal["json", "csv"], Query(description="csv per Google Sheets (IMPORTDATA) ed Excel")
@@ -97,10 +134,16 @@ def _load_instrument(conn: Connection, isin: str) -> dict[str, Any]:
     "/instruments/{isin}",
     response_model=InstrumentOut,
     summary="Anagrafica e regime fiscale di uno strumento alla data",
+    description=_scenarios(
+        ("BTP oggi", "instruments/IT0005671273"),
+        ("Bund a metà 2026", "instruments/DE000BU2Z031?date=2026-06-15"),
+        ("Bund prima della White List", "instruments/DE000BU2Z031?date=1996-09-18"),
+        ("BTP in CSV per Google Sheets", "instruments/IT0005671273?format=csv"),
+    ),
     responses={200: {"content": {"text/csv": {}}}},
 )
 def get_instrument(
-    isin: str,
+    isin: Annotated[str, Path(openapi_examples=ISIN_EXAMPLES)],
     conn: Conn,
     as_of: AsOf = None,
     format: Format = "json",
@@ -203,7 +246,18 @@ def _csv_response(fields: dict[str, object], header: bool) -> Response:
     response_model=list[CashFlowOut],
     summary="Calendario completo di cedole e rimborsi",
 )
-def get_cash_flows(isin: str, conn: Conn) -> list[CashFlowOut]:
+def get_cash_flows(
+    isin: Annotated[
+        str,
+        Path(
+            openapi_examples=_examples(
+                ("ccteu", "IT0005652828", "CCTeu 2034: cedole variabili già fissate"),
+                ("btp", "IT0005671273", "BTP 2,85% 2031: prima cedola corta"),
+            )
+        ),
+    ],
+    conn: Conn,
+) -> list[CashFlowOut]:
     isin = _check_isin(isin)
     _load_instrument(conn, isin)
     return [CashFlowOut(**_clean(r)) for r in repo.get_cash_flows(conn, isin)]
@@ -213,6 +267,12 @@ def get_cash_flows(isin: str, conn: Conn) -> list[CashFlowOut]:
     "/tax-rules",
     response_model=list[TaxRuleOut],
     summary="Regole fiscali in vigore alla data",
+    description=_scenarios(
+        ("tutte le regole oggi", "tax-rules"),
+        ("redditi di capitale nel 2013 (20%)", "tax-rules?date=2013-06-30&tax_type=CAPITAL_INCOME"),
+        ("bollo nel 2013, con i tetti", "tax-rules?date=2013-06-30&tax_type=STAMP_DUTY"),
+        ("IVAFE nel 2025", "tax-rules?date=2025-12-31&tax_type=IVAFE"),
+    ),
 )
 def get_tax_rules(
     conn: Conn,
@@ -229,10 +289,18 @@ def get_tax_rules(
     "/fx/{currency}",
     response_model=FxRateOut,
     summary="Cambio ufficiale contro euro alla data",
+    description=_scenarios(
+        ("USD di sabato 3/1/2026 (vale il venerdì)", "fx/USD?date=2026-01-03"),
+        (
+            "USD media di dicembre 2025, quella dell'IVAFE",
+            "fx/USD?date=2025-12-31&rate_type=BDI_MONTHLY_AVG",
+        ),
+        ("CHF in CSV", "fx/CHF?date=2025-12-31&format=csv"),
+    ),
     responses={200: {"content": {"text/csv": {}}}},
 )
 def get_fx_rate(
-    currency: str,
+    currency: Annotated[str, Path(openapi_examples=CURRENCY_EXAMPLES)],
     conn: Conn,
     as_of: AsOf = None,
     rate_type: Annotated[
@@ -310,6 +378,19 @@ PRIVILEGED_STATUS_UNCERTAIN = {"CW", "SX", "BQ"}
     "/ivafe",
     response_model=IvafeOut,
     summary="IVAFE su un prodotto finanziario detenuto all'estero (persone fisiche)",
+    description=_scenarios(
+        (
+            "11.709 USD negli USA per tutto il 2025 (20 €)",
+            "ivafe?value=11709&currency=USD&country=US&year=2025",
+        ),
+        ("10.000 € a Panama nel 2025: 4 per mille", "ivafe?value=10000&country=PA&year=2025"),
+        ("stesso caso nel 2023, prima del 4 per mille", "ivafe?value=10000&country=PA&year=2023"),
+        (
+            "venduto a fine giugno 2025",
+            "ivafe?value=11516&currency=USD&country=US&year=2025&held_to=2025-06-30",
+        ),
+        ("cointestato al 50%", "ivafe?value=11709&currency=USD&country=US&year=2025&share=0.5"),
+    ),
     responses={200: {"content": {"text/csv": {}}}},
 )
 def get_ivafe(
@@ -319,14 +400,58 @@ def get_ivafe(
         Query(
             ge=0,
             description="Valore di mercato in valuta al 31/12 o alla fine della detenzione",
+            openapi_examples=_examples(
+                ("usd", "11709", "11.709 (in USD sono 10.000 € con la media di dicembre 2025)"),
+                ("tondo", "10000", "10.000"),
+            ),
         ),
     ],
-    country: Annotated[str, Query(description="Stato in cui il prodotto è detenuto (ISO 3166)")],
-    year: Annotated[int, Query(ge=ivafe.FIRST_YEAR, le=2100)],
-    currency: Annotated[str, Query(description="Valuta del valore (ISO 4217)")] = "EUR",
-    held_from: Annotated[date | None, Query(description="Default: 1 gennaio")] = None,
-    held_to: Annotated[date | None, Query(description="Default: 31 dicembre")] = None,
-    share: Annotated[Decimal, Query(gt=0, le=1, description="Quota di possesso")] = Decimal(1),
+    country: Annotated[
+        str,
+        Query(
+            description="Stato in cui il prodotto è detenuto (ISO 3166)",
+            openapi_examples=_examples(
+                ("us", "US", "Stati Uniti: 2 per mille"),
+                ("pa", "PA", "Panama, regime privilegiato: 4 per mille dal 2024"),
+                ("ch", "CH", "Svizzera: fuori dall'elenco dal 2024"),
+                ("lu", "LU", "Lussemburgo"),
+            ),
+        ),
+    ],
+    year: Annotated[
+        int,
+        Query(
+            ge=ivafe.FIRST_YEAR,
+            le=2100,
+            openapi_examples=_examples(
+                ("y2025", 2025, "2025"),
+                ("y2024", 2024, "2024 (bisestile)"),
+                ("y2023", 2023, "2023"),
+            ),
+        ),
+    ],
+    currency: Annotated[
+        str,
+        Query(
+            description="Valuta del valore (ISO 4217)",
+            openapi_examples=_examples(
+                ("usd", "USD", "Dollaro USA"),
+                ("eur", "EUR", "Euro"),
+                ("chf", "CHF", "Franco svizzero"),
+            ),
+        ),
+    ] = "EUR",
+    held_from: Annotated[
+        date | None,
+        Query(description="Default: 1 gennaio. Esempio: 2025-03-15 se acquistato a marzo"),
+    ] = None,
+    held_to: Annotated[
+        date | None,
+        Query(description="Default: 31 dicembre. Esempio: 2025-06-30 se venduto a giugno"),
+    ] = None,
+    share: Annotated[
+        Decimal, Query(gt=0, le=1, description="Quota di possesso: 1 = 100%, 0.5 se cointestato")
+    ] = Decimal(1),
     fx_month: Annotated[
         int | None,
         Query(ge=1, le=12, description="Mese del cambio medio (default: mese di fine detenzione)"),

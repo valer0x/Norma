@@ -1,7 +1,7 @@
 [project]
 name = "norma"
 version = "0.1.0"
-description = "API open-core di dati anagrafici e regole fiscali italiane sugli strumenti finanziari"
+description = "API di dati anagrafici e regole fiscali italiane sugli strumenti finanziari"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

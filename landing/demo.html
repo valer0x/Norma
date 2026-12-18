@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Norma · Prova</title>
+<style>
+  :root{
+    --ink:#14213d; --muted:#5b6475; --line:#e3e6ec; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#0b6e4f; --accent-ink:#ffffff; --soft:#eaf4ef; --warn:#8a4b00;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+  .logo{font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--accent)}
+  nav a{margin-left:20px;text-decoration:none;color:var(--muted);font-size:15px}
+  .hero{padding:56px 0 40px}
+  .hero h1{font-size:clamp(34px,5.2vw,56px);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;max-width:820px}
+  .hero p.lead{font-size:20px;color:var(--muted);max-width:680px;margin:0 0 28px}
+  .btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--accent);font-size:16px;cursor:pointer}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{color:var(--accent);background:transparent;margin-left:10px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:700px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:16px}
+  /* demo */
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .demo form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .demo input,.demo select{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+  .demo input[name=isin]{flex:1 1 220px;font-family:var(--mono);text-transform:uppercase}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;font-size:14px}
+  .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-family:var(--mono)}
+  .result{display:none;border-top:1px solid var(--line);padding-top:18px}
+  .result.show{display:block}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
+  .kv div{background:var(--bg);border-radius:10px;padding:12px 14px}
+  .kv b{display:block;font-size:13px;color:var(--muted);font-weight:500}
+  .kv span{font-size:19px;font-weight:700}
+  .big{color:var(--accent)}
+  .ref{font-size:14px;color:var(--muted)}
+  .err{color:var(--warn)}
+  pre{background:#14213d;color:#e8edf7;padding:16px 18px;border-radius:12px;overflow:auto;font:14px/1.5 var(--mono);margin:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .two h3{font-size:16px;margin:0 0 8px;color:var(--muted);font-weight:600}
+  .cover{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .cover ul{margin:0;padding-left:20px}
+  .cover li{margin:4px 0}
+  
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .tabs button{font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+  .tabs button[aria-selected=true]{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+  .panel{display:none}.panel.show{display:block}
+  .demo label.f{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+  table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:13px;color:var(--muted);font-weight:600}
+  .kv span.ref{font-size:14px;font-weight:400}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  ol.steps{padding-left:22px;margin:6px 0 14px}ol.steps li{margin:6px 0}
+  .call{margin-top:16px}.call b{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  footer{padding:36px 0 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
+  .disclaimer{background:#fff7ea;border:1px solid #f1dcb8;border-radius:12px;padding:14px 18px;font-size:15px;color:#5c3a00;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="logo" href="index.html">Nor<span>ma</span></a><span class="ref">Anteprima · accesso anticipato</span></header>
+
+<h1 style="font-size:34px;letter-spacing:-.02em;margin:10px 0 6px">Prova Norma</h1>
+<p class="sub">Scheda di un titolo con il calendario cedole, calcolo IVAFE spiegato passo per passo, cambi ufficiali. Sotto ogni risultato trovi la chiamata API equivalente.</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-p="p-isin">Titolo</button>
+  <button role="tab" aria-selected="false" data-p="p-ivafe">IVAFE</button>
+  <button role="tab" aria-selected="false" data-p="p-fx">Cambio</button>
+</div>
+
+<div class="demo panel show" id="p-isin" role="tabpanel">
+  <form id="f-isin">
+    <input name="isin" placeholder="ISIN, es. IT0005671273" required maxlength="12" aria-label="ISIN" style="flex:1 1 220px;font-family:var(--mono);text-transform:uppercase">
+    <input name="date" type="date" aria-label="Alla data">
+    <button class="btn primary" type="submit">Cerca</button>
+  </form>
+  <div class="chips">Esempi:
+    <span class="chip" data-isin="IT0005671273">BTP 2,85% 2031</span>
+    <span class="chip" data-isin="IT0005652828">IT0005652828</span>
+  </div>
+  <div class="result" id="r-isin" aria-live="polite"></div>
+</div>
+
+<div class="demo panel" id="p-ivafe" role="tabpanel">
+  <form id="f-ivafe">
+    <label class="f">Valore al 31/12 o alla vendita<input name="value" type="number" min="0" step="0.01" required value="10000"></label>
+    <label class="f">Valuta<select name="currency"></select></label>
+    <label class="f">Stato (codice ISO)<input name="country" required maxlength="2" value="US" style="width:90px;text-transform:uppercase"></label>
+    <label class="f">Anno<input name="year" type="number" min="2012" max="2100" required value="2025" style="width:110px"></label>
+    <label class="f">Detenuto dal<input name="held_from" type="date"></label>
+    <label class="f">al<input name="held_to" type="date"></label>
+    <label class="f">Quota di possesso (%)<input name="share" type="number" min="0.01" max="100" step="0.01" value="100" style="width:110px"></label>
+    <button class="btn primary" type="submit" style="align-self:flex-end">Calcola</button>
+  </form>
+  <p class="ref" style="margin:0 0 12px">Periodo vuoto = tutto l'anno. Stati a regime fiscale privilegiato (es. PA) pagano il 4 per mille.</p>
+  <div class="result" id="r-ivafe" aria-live="polite"></div>
+</div>
+
+<div class="demo panel" id="p-fx" role="tabpanel">
+  <form id="f-fx">
+    <label class="f">Valuta<select name="currency"></select></label>
+    <label class="f">Alla data<input name="as_of" type="date"></label>
+    <label class="f">Tipo<select name="rate_type">
+      <option value="ECB_REFERENCE">Cambio di riferimento BCE (giornaliero)</option>
+      <option value="BDI_MONTHLY_AVG">Media mensile Banca d'Italia</option>
+    </select></label>
+    <button class="btn primary" type="submit" style="align-self:flex-end">Cerca</button>
+  </form>
+  <div class="result" id="r-fx" aria-live="polite"></div>
+</div>
+
+<div class="disclaimer">I dati sono forniti a scopo informativo e non costituiscono consulenza fiscale. Ogni risultato riporta la propria fonte: verificala prima di usarlo in una dichiarazione.</div>
+<footer>Norma · anteprima riservata · <a href="privacy.html">Informativa privacy</a> · Nessun cookie.</footer>
+</div>
+
+<script>
+const BASE = "https://jqpqkvipymhhytggxirh.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_QeI_5oa2-cLWtH0ftpFOOg_wfcUKcvF"; // chiave pubblica, sola lettura
+const CCY = ["USD","GBP","CHF","JPY","CAD","AUD","SEK","NOK","DKK","HKD","SGD","CNY"];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = (v, d = 2) => v == null ? "n.d." : Number(v).toLocaleString("it-IT", {minimumFractionDigits: d, maximumFractionDigits: d});
+const eur = v => v == null ? "n.d." : num(v) + " €";
+const pct = r => r == null ? "n.d." : (Number(r) * 100).toLocaleString("it-IT", {maximumFractionDigits: 3}) + "%";
+const mille = r => (Number(r) * 1000).toLocaleString("it-IT") + " per mille";
+const dIt = d => d ? new Date(d + "T00:00:00").toLocaleDateString("it-IT") : "";
+const link = (url, text) => /^https:\/\//.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : "";
+
+async function call(fn, params){
+  const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v != null));
+  const url = BASE + fn + "?" + q;
+  const r = await fetch(url, {headers: {apikey: KEY}});
+  const j = await r.json().catch(() => ({}));
+  return {ok: r.ok, j, url};
+}
+const curl = url => `<div class="call"><b>Chiamata equivalente</b><pre>curl "${esc(url)}" \\\n  -H "apikey: ${KEY}"</pre></div>`;
+const fail = (out, res) => out.innerHTML = `<p class="err">${esc(res.j.message || "Errore")}${res.j.details ? ": " + esc(res.j.details) : ""}</p>` + curl(res.url);
+const busy = out => { out.className = "result show"; out.textContent = "Calcolo…"; };
+const down = out => out.innerHTML = `<p class="err">Servizio non raggiungibile, riprova tra poco.</p>`;
+
+// schede
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("show", p.id === b.dataset.p));
+}));
+document.querySelectorAll("select[name=currency]").forEach((s, i) => {
+  (i === 0 ? ["EUR", ...CCY] : CCY).forEach(c => s.add(new Option(c, c)));
+  if (i === 0) s.value = "EUR";
+});
+
+// titolo
+const fi = document.getElementById("f-isin"), ri = document.getElementById("r-isin");
+async function lookup(){
+  busy(ri);
+  const isin = fi.isin.value.trim().toUpperCase();
+  try{
+    const [a, b] = await Promise.all([call("instrument", {isin, as_of: fi.date.value}), call("cash_flows", {isin})]);
+    if (!a.ok) return fail(ri, a);
+    const j = a.j, t = j.tax || {}, ci = t.capital_income, c = j.current_coupon;
+    const flows = b.ok && Array.isArray(b.j) ? b.j : [];
+    ri.innerHTML = `
+      <h3 style="margin:0 0 4px">${esc(j.name)}</h3>
+      <p class="ref" style="margin:0 0 14px">${esc(j.isin)} · ${esc(j.issuer?.name)} · emesso il ${dIt(j.issue_date)}, scade il ${dIt(j.maturity_date)} · dati alla data del ${dIt(j.as_of)}</p>
+      <div class="kv">
+        <div><b>Aliquota interessi</b><span class="big">${pct(ci?.rate)}</span></div>
+        <div><b>Aliquota plusvalenze</b><span class="big">${pct(t.capital_gain?.rate)}</span></div>
+        <div><b>Perché</b><span style="font-size:16px">${esc(t.reason || t.note || "caso non ancora verificato")}</span></div>
+        ${c ? `<div><b>Cedola in corso</b><span>${pct(c.annual_rate)} annuo</span><br><span class="ref">pagamento ${dIt(c.payment_date)}</span></div>` : ""}
+      </div>
+      ${ci ? `<p class="ref">Fonte normativa: ${esc(ci.legal_ref)} ${link(ci.source_url, "· documento")} · Anagrafica: ${link(j.source_url, "fonte MEF")}</p>` : ""}
+      ${flows.length ? `<h3 style="font-size:16px;margin:18px 0 0">Calendario dei flussi</h3>
+      <div style="overflow:auto"><table><thead><tr><th>Tipo</th><th>Maturazione</th><th>Pagamento</th><th>Tasso annuo</th><th>Lordo per 100</th><th>Stato</th></tr></thead><tbody>
+      ${flows.map(f => `<tr><td>${({COUPON:"Cedola",PRINCIPAL:"Rimborso",INFLATION_REVALUATION:"Rivalutazione"})[f.flow_type] || esc(f.flow_type)}</td><td>${dIt(f.accrual_start)} – ${dIt(f.accrual_end)}</td><td>${dIt(f.payment_date)}</td><td class="n">${f.annual_rate == null ? "" : pct(f.annual_rate)}</td><td class="n">${num(f.gross_amount_per_100, 6)}</td><td>${({PAID:"pagata",FIXED:"fissata",PROJECTED:"prevista",CANCELLED:"annullata"})[f.status] || esc(f.status)}</td></tr>`).join("")}
+      </tbody></table></div>` : ""}
+      ${curl(a.url)}`;
+  }catch(e){ down(ri); }
+}
+fi.addEventListener("submit", e => { e.preventDefault(); lookup(); });
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => { fi.isin.value = c.dataset.isin; lookup(); }));
+
+// IVAFE
+const fv = document.getElementById("f-ivafe"), rv = document.getElementById("r-ivafe");
+fv.addEventListener("submit", async e => {
+  e.preventDefault(); busy(rv);
+  const share = fv.share.value ? Number(fv.share.value) / 100 : "";
+  try{
+    const res = await call("ivafe", {value: fv.value.value, country: fv.country.value.trim().toUpperCase(), year: fv.year.value,
+      currency: fv.currency.value, held_from: fv.held_from.value, held_to: fv.held_to.value, share});
+    if (!res.ok) return fail(rv, res);
+    const j = res.j, fx = j.fx;
+    rv.innerHTML = `
+      <div class="kv">
+        <div><b>IVAFE dovuta</b><span class="big">${eur(j.tax)}</span></div>
+        <div><b>Da indicare nel quadro RW</b><span>${num(j.tax_rounded, 0)} €</span></div>
+        <div><b>Aliquota</b><span>${mille(j.rate.rate)}</span>${j.privileged_tax_state ? `<br><span class="ref">Stato a regime fiscale privilegiato</span>` : ""}</div>
+      </div>
+      <h3 style="font-size:16px;margin:4px 0 0">Il calcolo, passo per passo</h3>
+      <ol class="steps">
+        ${fx ? `<li>Valore in euro: ${num(j.value)} ${esc(fx.currency)} ÷ ${num(fx.units_per_eur, 4)} (media Banca d'Italia di ${new Date(fx.month + "T00:00:00").toLocaleDateString("it-IT", {month: "long", year: "numeric"})}, ${link(fx.source_url, "fonte")}) = <b>${eur(j.value_eur)}</b></li>`
+             : `<li>Valore in euro: <b>${eur(j.value_eur)}</b></li>`}
+        ${Number(j.share) !== 1 ? `<li>Quota di possesso ${pct(j.share)}: base imponibile <b>${eur(j.taxable_eur)}</b></li>` : `<li>Base imponibile: <b>${eur(j.taxable_eur)}</b></li>`}
+        <li>Detenzione dal ${dIt(j.held_from)} al ${dIt(j.held_to)}: <b>${j.days} giorni su ${j.year_days}</b></li>
+        <li>${eur(j.taxable_eur)} × ${mille(j.rate.rate)} × ${j.days}/${j.year_days} = <b>${eur(j.tax)}</b></li>
+      </ol>
+      <p class="ref">Fonte: ${esc(j.rate.legal_ref)} ${link(j.rate.source_url, "· testo di legge")}</p>
+      <ul class="ref">${(j.notes || []).map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+      ${curl(res.url)}`;
+  }catch(e){ down(rv); }
+});
+
+// cambio
+const ff = document.getElementById("f-fx"), rf = document.getElementById("r-fx");
+ff.addEventListener("submit", async e => {
+  e.preventDefault(); busy(rf);
+  try{
+    const res = await call("fx_rate", {currency: ff.currency.value, as_of: ff.as_of.value, rate_type: ff.rate_type.value});
+    if (!res.ok) return fail(rf, res);
+    const j = res.j, monthly = j.rate_type === "BDI_MONTHLY_AVG";
+    rf.innerHTML = `
+      <div class="kv">
+        <div><b>1 euro =</b><span class="big">${num(j.units_per_eur, 4)} ${esc(j.currency)}</span></div>
+        <div><b>${monthly ? "Media del mese" : "Cambio del giorno"}</b><span>${monthly ? new Date(j.rate_date + "T00:00:00").toLocaleDateString("it-IT", {month: "long", year: "numeric"}) : dIt(j.rate_date)}</span>
+          ${!monthly && j.rate_date !== j.as_of ? `<br><span class="ref">ultimo disponibile al ${dIt(j.as_of)}</span>` : ""}</div>
+      </div>
+      <p class="ref">Fonte: ${link(j.source_url, monthly ? "Banca d'Italia" : "Banca Centrale Europea")}</p>
+      ${curl(res.url)}`;
+  }catch(e){ down(rf); }
+});
+</script>
+</body>
+</html>

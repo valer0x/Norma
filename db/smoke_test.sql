@@ -1,4 +1,4 @@
--- Smoke test di db/schema.sql. Non lascia dati: tutto avviene in una transazione annullata.
+-- Smoke test dello schema (supabase/migrations). Non lascia dati: tutto avviene in una transazione annullata.
 -- Uso: psql -v ON_ERROR_STOP=1 -f db/smoke_test.sql
 
 BEGIN;

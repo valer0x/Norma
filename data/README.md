@@ -3,6 +3,29 @@
 Ogni valore è verificato sulla fonte indicata in `source_id` (vedi `sources.yaml`).
 Formati e regole: `_schemas/` e `scripts/validate_data.py`.
 
+## Struttura
+
+| Percorso | Contenuto | Tabella |
+|---|---|---|
+| `sources.yaml` | fonti normative e istituzionali citate da ogni riga (`source_id`) | `sources` |
+| `reference/countries.csv` | Paesi ISO 3166 | `countries` |
+| `reference/reference_series.yaml` | serie di indicizzazione (Euribor 6M, FOI senza tabacchi); le osservazioni non sono ancora caricate | `reference_series` |
+| `issuers/issuers.csv` | emittenti (Stati, organismi sovranazionali) con LEI dove disponibile | `issuers` |
+| `instruments/govt_it/*.csv` | BTP, BTP Italia, CCTeu, BOT | `instruments` |
+| `instruments/govt_foreign/*.csv` | titoli di Stato esteri, solo anagrafica | `instruments` |
+| `coupons/<paese>/<ISIN>.csv` | calendario di cedole e rimborsi di un titolo | `coupon_schedules` |
+| `fiscal/tax_rules.yaml` | aliquote nel tempo per tipo di imposta, regime e contribuente | `tax_rules` |
+| `fiscal/countries_whitelist.csv` | appartenenza degli Stati alle liste (White List, Stati a regime privilegiato) nel tempo | `countries_whitelist` |
+| `fiscal/list_coverage.yaml` | da quale data ogni lista è ricostruita per intero | `list_coverage` |
+| `fx/ECB_REFERENCE/<VALUTA>.csv` | cambi di riferimento BCE giornalieri dal 2012 (`scripts/fetch_ecb_fx.py`) | `fx_rates` |
+| `fx/BDI_MONTHLY_AVG/<VALUTA>.csv` | medie mensili Banca d'Italia dal 2013 (`scripts/fetch_bdi_fx.py`) | `fx_rates` |
+| `_schemas/*.schema.json` | JSON Schema di ogni tipo di file | |
+
+Dopo una modifica: `python scripts/validate_data.py`, poi `python scripts/sync_db.py` (con
+`DATABASE_URL` verso Supabase per aggiornare il database di produzione).
+Il database va sempre aggiornato da qui, mai a mano: la sync riporta le tabelle a coincidere con
+i file.
+
 ## Note sui contenuti
 
 - I nomi degli strumenti sono descrittivi, non la denominazione ufficiale del decreto di emissione.

@@ -8,7 +8,7 @@ trova anche un solo errore. Controlli:
 2. identificativi: check digit ISIN (Luhn) e LEI (MOD 97-10), chiavi univoche;
 3. integrità referenziale tra file (fonti, paesi, emittenti, serie, ISIN);
 4. SCD Type 2: intervalli [valid_from, valid_to) coerenti e non sovrapposti;
-5. coerenza dei termini obbligazionari (gli stessi CHECK di db/schema.sql);
+5. coerenza dei termini obbligazionari (gli stessi CHECK di supabase/migrations);
 6. calendari cedolari: periodi contigui, dentro la vita del titolo, importi
    presenti quando la cedola è fissata.
 
@@ -539,7 +539,7 @@ def check_issuers(ds: Dataset) -> Iterator[Issue]:
 
 
 def check_instruments(ds: Dataset) -> Iterator[Issue]:
-    """Gli stessi vincoli CHECK della tabella instruments in db/schema.sql."""
+    """Gli stessi vincoli CHECK della tabella instruments in supabase/migrations."""
     for r in ds.get("instruments"):
         d = r.data
         cls = d.get("instrument_class")

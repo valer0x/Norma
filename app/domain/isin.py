@@ -1,6 +1,6 @@
 """ISIN (ISO 6166): 2 lettere paese + 9 alfanumerici + check digit Luhn.
 
-Stessa logica della funzione SQL ``isin_is_valid`` in db/schema.sql:
+Stessa logica della funzione SQL ``isin_is_valid`` in supabase/migrations:
 le lettere diventano numeri (A=10 ... Z=35), poi Luhn sulla stringa di cifre
 raddoppiando a partire dalla cifra più a destra del payload.
 """

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Norma — schema core PostgreSQL (>= 15)
+-- Norma — schema core PostgreSQL (>= 15), prima migrazione Supabase
 -- -----------------------------------------------------------------------------
 -- Convenzioni
 --   * Valori finanziari sempre NUMERIC, mai FLOAT/REAL/DOUBLE.
@@ -17,9 +17,13 @@
 --     (ultima osservazione con data <= data richiesta).
 -- =============================================================================
 
-BEGIN;
+-- Niente BEGIN/COMMIT: Supabase applica ogni migrazione in una transazione,
+-- e lo stesso vale per psql con --single-transaction.
 
-CREATE EXTENSION IF NOT EXISTS btree_gist;   -- '=' su scalari dentro EXCLUDE/GiST
+-- Estensioni nello schema "extensions" (convenzione Supabase): fuori dallo
+-- schema public esposto dall'API REST automatica.
+CREATE SCHEMA IF NOT EXISTS extensions;
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA extensions;   -- '=' su scalari dentro EXCLUDE/GiST
 
 -- =============================================================================
 -- 1. Funzioni di validazione e domini
@@ -29,7 +33,9 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;   -- '=' su scalari dentro EXCLUDE/Gi
 -- (lettere convertite A=10 ... Z=35). Difesa in profondità: la stessa regola
 -- vive in Pydantic e in scripts/validate_data.py.
 CREATE OR REPLACE FUNCTION isin_is_valid(p text) RETURNS boolean
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE AS $$
+LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE
+SET search_path = ''
+AS $$
 DECLARE
     digits text := '';
     ch     text;
@@ -63,7 +69,9 @@ $$;
 
 -- LEI (ISO 17442): 18 alfanumerici + 2 check digit, ISO 7064 MOD 97-10.
 CREATE OR REPLACE FUNCTION lei_is_valid(p text) RETURNS boolean
-LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE AS $$
+LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL SAFE
+SET search_path = ''
+AS $$
 DECLARE
     r  int := 0;
     ch text;
@@ -91,7 +99,9 @@ CREATE DOMAIN tax_rate      AS numeric(9,6) CHECK (VALUE >= 0 AND VALUE <= 1);
 CREATE DOMAIN share_ratio   AS numeric(9,6) CHECK (VALUE >= 0 AND VALUE <= 1);
 
 CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
 BEGIN
     NEW.updated_at := now();
     RETURN NEW;
@@ -435,9 +445,11 @@ CREATE TABLE fx_rates (
 -- Helper: cambio valido alla data (ultima quotazione disponibile <= p_date).
 CREATE OR REPLACE FUNCTION fx_rate_as_of(p_currency text, p_rate_type text, p_date date)
 RETURNS TABLE (rate_date date, units_per_eur numeric)
-LANGUAGE sql STABLE PARALLEL SAFE AS $$
+LANGUAGE sql STABLE PARALLEL SAFE
+SET search_path = ''
+AS $$
     SELECT f.rate_date, f.units_per_eur
-    FROM fx_rates f
+    FROM public.fx_rates f
     WHERE f.currency = p_currency
       AND f.rate_type = p_rate_type
       AND f.rate_date <= p_date
@@ -464,7 +476,6 @@ BEGIN
 END;
 $$;
 
-COMMIT;
 
 -- =============================================================================
 -- Esempi di query Time-Travel (riferimento per i repository dell'app)

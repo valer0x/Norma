@@ -25,7 +25,9 @@ def get_pool() -> ConnectionPool[Connection]:
         _pool = ConnectionPool(
             os.environ.get("DATABASE_URL", ""),
             connection_class=Connection,
-            kwargs={"row_factory": dict_row},
+            # prepare_threshold=None: niente prepared statement lato server, che il
+            # pooler di Supabase in modalità transaction (porta 6543) non supporta.
+            kwargs={"row_factory": dict_row, "prepare_threshold": None},
             min_size=1,
             max_size=int(os.environ.get("NORMA_DB_POOL_MAX", "10")),
             open=False,

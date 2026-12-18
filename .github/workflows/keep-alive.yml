@@ -1,0 +1,27 @@
+name: API pubblica (keep-alive e smoke test)
+
+# Supabase (piano gratuito) mette in pausa il progetto dopo 7 giorni senza richieste.
+# Ogni giorno questo workflow chiama l'API pubblica e ne verifica le risposte.
+on:
+  schedule:
+    - cron: "17 5 * * *" # tutti i giorni alle 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      NORMA_API_BASE_URL: https://jqpqkvipymhhytggxirh.supabase.co
+      # Chiave pubblica (publishable): è già nella landing page, non è un segreto.
+      NORMA_API_KEY: sb_publishable_QeI_5oa2-cLWtH0ftpFOOg_wfcUKcvF
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest httpx
+      - name: Smoke test contro l'API pubblica (solo GET)
+        run: pytest -q tests/smoke

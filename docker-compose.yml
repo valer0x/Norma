@@ -9,8 +9,9 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      # Eseguito solo al primo avvio (volume vuoto). Per ricaricarlo: docker compose down -v
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      # Le migrazioni (le stesse applicate su Supabase) girano in ordine alfabetico,
+      # solo al primo avvio (volume vuoto). Per ricaricarle: docker compose down -v
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
       - ./db/smoke_test.sql:/smoke_test.sql:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
