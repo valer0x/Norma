@@ -14,10 +14,12 @@
 <header class="top"><a class="logo" href="index.html">norma</a><span style="color:var(--blue-soft);font-size:15px">Anteprima · accesso anticipato</span></header>
 
 <h1 style="font-size:clamp(36px,4.6vw,52px);letter-spacing:-.03em;margin:24px 0 10px">Prova Norma</h1>
-<p class="sub" style="color:var(--blue-soft);font-size:19px">Scheda di un titolo con il calendario cedole, calcolo IVAFE spiegato passo per passo, cambi ufficiali. Sotto ogni risultato trovi la chiamata API equivalente.</p>
+<p class="sub" style="color:var(--blue-soft);font-size:19px">Scheda di un titolo con il calendario cedole, tasse su ETF e dividendi esteri, calcolo IVAFE spiegato passo per passo, cambi ufficiali. Sotto ogni risultato trovi la chiamata API equivalente.</p>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-p="p-isin">Titolo</button>
+  <button role="tab" aria-selected="false" data-p="p-etf">ETF</button>
+  <button role="tab" aria-selected="false" data-p="p-div">Dividendo estero</button>
   <button role="tab" aria-selected="false" data-p="p-ivafe">IVAFE</button>
   <button role="tab" aria-selected="false" data-p="p-fx">Cambio</button>
 </div>
@@ -31,8 +33,59 @@
   <div class="chips">Esempi:
     <button type="button" class="chip" data-isin="IT0005671273">BTP 2,85% 2031</button>
     <button type="button" class="chip" data-isin="IT0005652828">CCTeu 2034</button>
+    <button type="button" class="chip" data-isin="IE00B4L5Y983">ETF MSCI World</button>
+    <button type="button" class="chip" data-isin="IE00B7LW6Y90">ETF BTP</button>
+    <button type="button" class="chip" data-isin="US78462F1030">ETF americano S&amp;P 500</button>
   </div>
   <div class="result" id="r-isin" aria-live="polite"></div>
+</div>
+
+<div class="demo panel" id="p-etf" role="tabpanel">
+  <form id="f-etf">
+    <label class="f">Guadagno (o perdita, col meno) in euro<input name="amount" type="number" step="0.01" required value="1000"></label>
+    <label class="f">ISIN dell'ETF<input name="isin" maxlength="12" placeholder="facoltativo" style="flex:none;width:180px"></label>
+    <label class="f">Tipo di fondo<select name="fund_regime">
+      <option value="">dall'ISIN</option>
+      <option value="UCITS">ETF europeo (UCITS)</option>
+      <option value="NON_UCITS_SUPERVISED">Fondo UE non UCITS vigilato</option>
+      <option value="NON_UCITS_UNSUPERVISED">ETF americano o non vigilato</option>
+    </select></label>
+    <label class="f">Quota in titoli di Stato (%)<input name="govt" type="number" min="0" max="100" step="0.01" placeholder="dal gestore" style="width:130px"></label>
+    <label class="f">Data della vendita<input name="as_of" type="date"></label>
+    <button class="btn primary" type="submit" style="align-self:flex-end">Calcola</button>
+  </form>
+  <div class="chips">Esempi:
+    <button type="button" class="chip" data-etf="IE00B4L5Y983" data-govt="0">ETF azionario MSCI World</button>
+    <button type="button" class="chip" data-etf="IE00B4WXJJ64" data-govt="">ETF titoli di Stato euro</button>
+    <button type="button" class="chip" data-etf="IE00BDBRDM35" data-govt="">ETF obbligazionario globale</button>
+    <button type="button" class="chip" data-etf="IE00BDBRDM35" data-govt="" data-amount="-1000">Lo stesso, in perdita</button>
+    <button type="button" class="chip" data-etf="" data-regime="UCITS" data-govt="60">Quota scelta da te (60%)</button>
+    <button type="button" class="chip" data-etf="US78462F1030" data-govt="">ETF americano</button>
+  </div>
+  <p class="ref" style="margin:0 0 12px">Basta l'ISIN oppure il tipo di fondo. Per 15 ETF iShares Norma conosce già la quota in titoli di Stato di ogni semestre (dal luglio 2025); per gli altri indicala tu (0 per un ETF azionario).</p>
+  <div class="result" id="r-etf" aria-live="polite"></div>
+</div>
+
+<div class="demo panel" id="p-div" role="tabpanel">
+  <form id="f-div">
+    <label class="f">Dividendo lordo<input name="gross" type="number" min="0.01" step="0.01" required value="100"></label>
+    <label class="f">Paese della società<select name="country">
+      <option value="US">Stati Uniti</option><option value="DE">Germania</option><option value="FR">Francia</option>
+      <option value="CH">Svizzera</option><option value="NL">Paesi Bassi</option><option value="ES">Spagna</option><option value="GB">Regno Unito</option>
+    </select></label>
+    <label class="f">Incasso tramite<select name="intermediary">
+      <option value="true">banca o broker italiano</option>
+      <option value="false">broker estero (lo dichiaro io)</option>
+    </select></label>
+    <label class="f">Ritenuta estera<select name="treaty">
+      <option value="false">piena (nessun modulo)</option>
+      <option value="true">ridotta dalla convenzione (es. W-8BEN)</option>
+    </select></label>
+    <label class="f">Data di pagamento<input name="as_of" type="date"></label>
+    <button class="btn primary" type="submit" style="align-self:flex-end">Calcola</button>
+  </form>
+  <p class="ref" style="margin:0 0 12px">Importi nella valuta del dividendo. Per ora sette Paesi.</p>
+  <div class="result" id="r-div" aria-live="polite"></div>
 </div>
 
 <div class="demo panel" id="p-ivafe" role="tabpanel">
@@ -113,18 +166,22 @@ async function lookup(){
   try{
     const [a, b] = await Promise.all([call("instrument", {isin, as_of: fi.date.value}), call("cash_flows", {isin})]);
     if (!a.ok) return fail(ri, a);
-    const j = a.j, t = j.tax || {}, ci = t.capital_income, c = j.current_coupon;
+    const j = a.j, t = j.tax || {}, ci = t.capital_income, c = j.current_coupon, fd = j.fund;
     const flows = b.ok && Array.isArray(b.j) ? b.j : [];
     ri.innerHTML = `
       <h3 style="margin:0 0 4px">${esc(j.name)}</h3>
-      <p class="ref" style="margin:0 0 14px">${esc(j.isin)} · ${esc(j.issuer?.name)} · emesso il ${dIt(j.issue_date)}, scade il ${dIt(j.maturity_date)} · dati alla data del ${dIt(j.as_of)}</p>
+      <p class="ref" style="margin:0 0 14px">${esc(j.isin)} · ${esc(j.issuer?.name)} · ${fd ? `quotato dal ${dIt(j.issue_date)}` : `emesso il ${dIt(j.issue_date)}, scade il ${dIt(j.maturity_date)}`} · dati alla data del ${dIt(j.as_of)}</p>
       <div class="kv">
-        <div><b>Aliquota interessi</b><span class="big">${pct(ci?.rate)}</span></div>
-        <div><b>Aliquota plusvalenze</b><span class="big">${pct(t.capital_gain?.rate)}</span></div>
-        <div><b>Perché</b><span style="font-size:16px">${esc(t.reason || t.note || "caso non ancora verificato")}</span></div>
+        ${fd ? `<div><b>Tipo di fondo</b><span>${esc(REGIMES[fd.fund_regime] || fd.fund_regime)}</span><br><span class="ref">domicilio ${esc(fd.domicile)}</span></div>
+        <div><b>Aliquota su proventi e guadagni</b><span class="big">${ci ? pct(ci.rate) : "IRPEF"}</span>${ci ? "" : `<br><span class="ref">aliquote per scaglioni</span>`}</div>
+        <div><b>Quota in titoli di Stato</b><span>${fd.govt_bond_share == null ? "da chiedere al gestore" : pct(fd.govt_bond_share)}</span></div>`
+        : `<div><b>Aliquota interessi</b><span class="big">${pct(ci?.rate)}</span></div>
+        <div><b>Aliquota plusvalenze</b><span class="big">${pct(t.capital_gain?.rate)}</span></div>`}
+        <div style="grid-column:1/-1"><b>Perché</b><span style="font-size:16px;font-weight:500">${esc(t.reason || t.note || "caso non ancora verificato")}</span></div>
         ${c ? `<div><b>Cedola in corso</b><span>${pct(c.annual_rate)} annuo</span><br><span class="ref">pagamento ${dIt(c.payment_date)}</span></div>` : ""}
       </div>
-      ${ci ? `<p class="ref">Fonte normativa: ${esc(ci.legal_ref)} ${link(ci.source_url, "· documento")} · Anagrafica: ${link(j.source_url, "fonte MEF")}</p>` : ""}
+      ${ci ? `<p class="ref">Fonte normativa: ${esc(ci.legal_ref)} ${link(ci.source_url, "· documento")} · Anagrafica: ${link(j.source_url, fd ? "scheda del fondo" : "fonte MEF")}</p>` : ""}
+      ${fd ? `<p class="ref">Per calcolare l'imposta su una vendita usa la scheda <a href="#" data-goto="p-etf" data-isin="${esc(j.isin)}">ETF</a>.</p>` : ""}
       ${flows.length ? `<h3 style="font-size:16px;margin:18px 0 0">Calendario dei flussi</h3>
       <div style="overflow:auto"><table><thead><tr><th>Tipo</th><th>Maturazione</th><th>Pagamento</th><th>Tasso annuo</th><th>Lordo per 100</th><th>Stato</th></tr></thead><tbody>
       ${flows.map(f => `<tr><td>${({COUPON:"Cedola",PRINCIPAL:"Rimborso",INFLATION_REVALUATION:"Rivalutazione"})[f.flow_type] || esc(f.flow_type)}</td><td>${dIt(f.accrual_start)} – ${dIt(f.accrual_end)}</td><td>${dIt(f.payment_date)}</td><td class="n">${f.annual_rate == null ? "" : pct(f.annual_rate)}</td><td class="n">${num(f.gross_amount_per_100, 6)}</td><td>${({PAID:"pagata",FIXED:"fissata",PROJECTED:"prevista",CANCELLED:"annullata"})[f.status] || esc(f.status)}</td></tr>`).join("")}
@@ -133,7 +190,89 @@ async function lookup(){
   }catch(e){ down(ri); }
 }
 fi.addEventListener("submit", e => { e.preventDefault(); lookup(); });
-document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => { fi.isin.value = c.dataset.isin; lookup(); }));
+document.querySelectorAll("#p-isin .chip").forEach(c => c.addEventListener("click", () => { fi.isin.value = c.dataset.isin; lookup(); }));
+
+const REGIMES = {UCITS: "ETF europeo (UCITS)", NON_UCITS_SUPERVISED: "Fondo UE non UCITS vigilato", NON_UCITS_UNSUPERVISED: "Fondo non vigilato (es. ETF americano)"};
+const COUNTRIES = {US: "Stati Uniti", DE: "Germania", FR: "Francia", CH: "Svizzera", NL: "Paesi Bassi", ES: "Spagna", GB: "Regno Unito"};
+function showTab(id){
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.p === id));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("show", p.id === id));
+}
+ri.addEventListener("click", e => {
+  const a = e.target.closest("[data-goto]"); if (!a) return;
+  e.preventDefault(); fe.isin.value = a.dataset.isin; fe.fund_regime.value = ""; fe.govt.value = ""; showTab(a.dataset.goto); etf();
+});
+
+// ETF
+const fe = document.getElementById("f-etf"), re = document.getElementById("r-etf");
+async function etf(){
+  busy(re);
+  const govt = fe.govt.value === "" ? "" : Number(fe.govt.value) / 100;
+  const isin = fe.isin.value.trim().toUpperCase();
+  try{
+    const res = await call("fund_income", {amount: fe.amount.value, isin, fund_regime: isin ? "" : fe.fund_regime.value, govt_share: govt, as_of: fe.as_of.value});
+    if (!res.ok) return fail(re, res);
+    const j = res.j, loss = j.kind === "LOSS", irpef = j.fund_regime === "NON_UCITS_UNSUPERVISED";
+    const g = Number(j.govt_bond_share || 0), f = Number(j.govt_taxable_fraction || 0), amt = Math.abs(Number(j.amount));
+    const steps = [];
+    steps.push(`<li>${j.name ? `<b>${esc(j.name)}</b>: ` : ""}${esc(REGIMES[j.fund_regime] || j.fund_regime)}. ${irpef
+      ? "I fondi non vigilati non hanno l'imposta del 26%: il guadagno si somma agli altri redditi."
+      : loss ? "La perdita è un <b>reddito diverso</b>." : "Il guadagno è un <b>reddito di capitale</b>, tassato al 26%."}</li>`);
+    if (!irpef && g > 0){
+      steps.push(`<li>Quota in titoli di Stato ${pct(g)} (${j.govt_bond_share_source === "registrata" ? "dato del gestore registrato in Norma" : "indicata da te"}): quella parte conta solo per il ${pct(f)}, così da pagare il 12,5% come sui titoli di Stato.</li>`);
+      steps.push(`<li>${loss ? "Perdita utilizzabile" : "Base imponibile"}: ${eur(amt)} × (${pct(1 - g)} + ${pct(g)} × ${pct(f)}) = <b>${eur(loss ? j.deductible_loss : j.taxable)}</b></li>`);
+    } else if (!irpef){
+      steps.push(`<li>Nessuna quota in titoli di Stato: ${loss ? "perdita utilizzabile" : "base imponibile"} <b>${eur(loss ? j.deductible_loss : j.taxable)}</b></li>`);
+    }
+    if (loss) steps.push(`<li>Si può usare per ridurre plusvalenze su azioni, obbligazioni, ETC o derivati di quest'anno o dei quattro successivi, <b>non</b> i guadagni di altri ETF o fondi.</li>`);
+    else if (irpef) steps.push(`<li>Si dichiara nel modello Redditi e si paga con l'aliquota IRPEF del proprio scaglione (dal 23% al 43%), più le addizionali. Norma non la calcola perché dipende dagli altri redditi.</li>`);
+    else steps.push(`<li>${eur(j.taxable)} × ${pct(j.rate.rate)} = <b>${eur(j.tax)}</b> di imposta; restano <b>${eur(j.net)}</b>.</li>`);
+    re.innerHTML = `
+      <div class="kv">
+        ${loss ? `<div><b>Perdita utilizzabile</b><span class="big">${irpef ? "n.d." : eur(j.deductible_loss)}</span></div>`
+               : `<div><b>Imposta</b><span class="big">${irpef ? "IRPEF" : eur(j.tax)}</span></div>
+                  <div><b>Ti restano</b><span>${irpef ? "dipende dal tuo scaglione" : eur(j.net)}</span></div>`}
+        ${!irpef && !loss ? `<div><b>Aliquota effettiva</b><span>${pct(Number(j.tax) / amt)}</span></div>` : ""}
+      </div>
+      <h3 style="font-size:16px;margin:4px 0 0">Il calcolo, passo per passo</h3>
+      <ol class="steps">${steps.join("")}</ol>
+      ${j.rate ? `<p class="ref">Fonte: ${esc(j.rate.legal_ref)} ${link(j.rate.source_url, "· documento")}</p>` : ""}
+      <ul class="ref">${(j.notes || []).map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+      ${curl(res.url)}`;
+  }catch(e){ down(re); }
+}
+fe.addEventListener("submit", e => { e.preventDefault(); etf(); });
+document.querySelectorAll("#p-etf .chip").forEach(c => c.addEventListener("click", () => {
+  fe.isin.value = c.dataset.etf; fe.fund_regime.value = c.dataset.regime || ""; fe.govt.value = c.dataset.govt;
+  fe.amount.value = c.dataset.amount || 1000; etf();
+}));
+
+// dividendo estero
+const fd = document.getElementById("f-div"), rd = document.getElementById("r-div");
+fd.addEventListener("submit", async e => {
+  e.preventDefault(); busy(rd);
+  try{
+    const res = await call("foreign_dividend", {gross: fd.gross.value, country: fd.country.value, intermediary: fd.intermediary.value, treaty_at_source: fd.treaty.value, as_of: fd.as_of.value});
+    if (!res.ok) return fail(rd, res);
+    const j = res.j, fo = j.foreign, it = j.italy, name = COUNTRIES[j.country] || j.country;
+    rd.innerHTML = `
+      <div class="kv">
+        <div><b>Ti resta</b><span class="big">${num(j.net)}</span></div>
+        <div><b>Tasse totali</b><span>${num(Number(fo.tax) + Number(it.tax))} (${pct(j.total_tax_rate)})</span></div>
+        ${Number(fo.refundable) > 0 ? `<div><b>Recuperabile dall'estero</b><span>${num(fo.refundable)}</span><br><span class="ref">con domanda di rimborso</span></div>` : ""}
+      </div>
+      <h3 style="font-size:16px;margin:4px 0 0">Il calcolo, passo per passo</h3>
+      <ol class="steps">
+        <li>Ritenuta in ${esc(name)}: ${fo.applied_rate === fo.statutory_rate ? `aliquota interna ${pct(fo.statutory_rate)}` : `aliquota della convenzione ${pct(fo.applied_rate)} invece del ${pct(fo.statutory_rate)}`} → ${num(j.gross)} × ${pct(fo.applied_rate)} = <b>${num(fo.tax)}</b></li>
+        ${fo.treaty_rate != null && Number(fo.refundable) > 0 ? `<li>La convenzione con l'Italia limita la ritenuta al ${pct(fo.treaty_rate)}: la differenza (${num(fo.refundable)}) si chiede indietro allo Stato estero, non in Italia.</li>` : ""}
+        <li>In Italia: ${it.intermediary ? "la banca o il broker italiano applica il 26% su quanto arriva dopo la ritenuta estera" : "lo dichiari tu nel quadro RM, con il 26% sul dividendo lordo (indicazione dell'Agenzia delle Entrate)"} → ${num(it.base)} × ${pct(it.rate.rate)} = <b>${num(it.tax)}</b></li>
+        <li>Netto: ${num(j.gross)} − ${num(fo.tax)} − ${num(it.tax)} = <b>${num(j.net)}</b></li>
+      </ol>
+      <p class="ref">Fonti: ${fo.treaty_ref ? `convenzione ${esc(fo.treaty_ref)} ${link(fo.treaty_url, "· testo")} · ` : ""}${link(fo.statutory_url, "aliquota estera")} · ${esc(it.rate.legal_ref)}</p>
+      <ul class="ref">${[fo.note, ...(j.notes || [])].filter(Boolean).map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+      ${curl(res.url)}`;
+  }catch(e){ down(rd); }
+});
 
 // IVAFE
 const fv = document.getElementById("f-ivafe"), rv = document.getElementById("r-ivafe");

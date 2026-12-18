@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Norma · Le regole fiscali dei tuoi titoli, alla data giusta</title>
-<meta name="description" content="Aliquote, White List, cambi BCE e Banca d'Italia, IVAFE: Norma dice quale regola valeva per un titolo a una certa data, con la fonte normativa. Per sviluppatori, commercialisti e investitori.">
+<meta name="description" content="Aliquote, White List, ETF, dividendi esteri, cambi BCE e Banca d'Italia, IVAFE: Norma dice quale regola valeva per un titolo a una certa data, con la fonte normativa. Per sviluppatori, commercialisti e investitori.">
 <meta name="theme-color" content="#1c3fd0">
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="norma.css">
@@ -19,7 +19,7 @@
   <div class="hero" id="prova">
     <div>
       <h1>Le regole fiscali dei tuoi titoli, alla data giusta.</h1>
-      <p class="lead">Aliquote, White List, cambi BCE e Banca d'Italia, IVAFE. Dai un ISIN e una data: Norma risponde con la regola che valeva allora e la norma da cui viene.</p>
+      <p class="lead">Titoli di Stato, ETF, dividendi esteri, cambi e IVAFE. Dai un ISIN e una data: Norma risponde con la regola che valeva allora e la norma da cui viene.</p>
       <div class="actions"><a class="btn primary" href="#iscriviti">Avvisami quando apre</a><a class="btn ghost" href="#come">Come funziona</a></div>
     </div>
 
@@ -35,6 +35,7 @@
         <button type="button" class="chip" data-isin="IT0005648248">BTP Italia 2032</button>
         <button type="button" class="chip" data-isin="DE000BU2Z056">Bund 2035</button>
         <button type="button" class="chip" data-isin="ES0000012P33">Bonos 2035</button>
+        <button type="button" class="chip" data-isin="IE00B4L5Y983">ETF MSCI World</button>
       </div>
       <div class="result" id="demo-result" aria-live="polite"></div>
     </div>
@@ -82,6 +83,18 @@
 
 &amp;rate_type=BDI_MONTHLY_AVG
 → media mensile Banca d'Italia, per l'IVAFE</pre></div>
+    <div><h3>ETF</h3>
+<pre>GET /rpc/fund_income?amount=1000
+    &amp;isin=IE00B4L5Y983&amp;govt_share=0
+
+→ reddito di capitale, imposta 260 €
+  (le perdite non si compensano)</pre></div>
+    <div><h3>Dividendi esteri</h3>
+<pre>GET /rpc/foreign_dividend?gross=100&amp;country=US
+
+→ ritenuta USA 30 (convenzione: 15)
+  26% italiano sul netto: 18,20
+  ti restano 51,80</pre></div>
   </div>
 </div></section>
 
@@ -104,10 +117,12 @@
       <li>Aliquote su redditi di capitale e diversi, bollo, IVAFE, con storico</li>
       <li>White List e Stati a fiscalità privilegiata</li>
       <li>Cambi BCE dal 2012 e medie mensili Banca d'Italia dal 2013</li>
+      <li>ETF e fondi esteri: tassazione di guadagni e perdite, con la quota in titoli di Stato al 12,5% (già registrata, semestre per semestre, per i principali ETF obbligazionari iShares)</li>
+      <li>Dividendi di azioni estere (Stati Uniti, Germania, Francia, Svizzera, Paesi Bassi, Spagna, Regno Unito): ritenuta estera, convenzione e 26% italiano</li>
       <li>Calcolo IVAFE spiegato passo per passo</li>
     </ul></div>
     <div class="card"><h3>Dicci tu cosa serve dopo</h3><ul>
-      <li>ETF e fondi</li><li>Azioni</li><li>Obbligazioni societarie e sovranazionali</li>
+      <li>Dividendi di altri Paesi</li><li>Azioni italiane</li><li>Obbligazioni societarie e sovranazionali</li>
       <li>Plusvalenze e minusvalenze</li><li>Componente aggiuntivo per Excel</li>
     </ul><p style="margin-top:12px">Le risposte al modulo qui sotto decidono l'ordine.</p></div>
   </div>
@@ -185,13 +200,15 @@ async function lookup(){
     const r = await fetch(API + "instrument?" + q, {headers: {apikey: KEY}});
     const j = await r.json();
     if (!r.ok){ out.innerHTML = `<p class="err">${esc(j.message || "Errore")}${j.details ? ": " + esc(j.details) : ""}</p>`; return; }
-    const t = j.tax || {}, ci = t.capital_income, c = j.current_coupon;
+    const t = j.tax || {}, ci = t.capital_income, c = j.current_coupon, fd = j.fund;
     out.innerHTML = `
       <h3 style="margin:0 0 4px">${esc(j.name)}</h3>
       <p class="ref" style="margin:0 0 14px">${esc(j.issuer?.name)} · alla data del ${dIt(j.as_of)}${j.outstanding ? "" : " · non in circolazione a quella data"}</p>
       <div class="kv">
-        <div><b>Aliquota interessi</b><span class="big">${pct(ci?.rate)}</span></div>
-        <div><b>Aliquota plusvalenze</b><span class="big">${pct(t.capital_gain?.rate)}</span></div>
+        ${fd ? `<div><b>Aliquota su proventi e guadagni</b><span class="big">${ci ? pct(ci.rate) : "IRPEF"}</span></div>
+        <div><b>Quota titoli di Stato al 12,5%</b><span class="big" style="font-size:20px">${fd.govt_bond_share == null ? "dal gestore" : pct(fd.govt_bond_share)}</span></div>`
+        : `<div><b>Aliquota interessi</b><span class="big">${pct(ci?.rate)}</span></div>
+        <div><b>Aliquota plusvalenze</b><span class="big">${pct(t.capital_gain?.rate)}</span></div>`}
         <div><b>Perché</b><span style="font-size:16px">${esc(t.reason || t.note || "caso non ancora verificato")}</span></div>
         ${c ? `<div><b>Cedola in corso</b><span>${pct(c.annual_rate)} annuo</span><br><span class="ref">pagamento ${dIt(c.payment_date)}</span></div>` : ""}
       </div>

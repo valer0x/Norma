@@ -63,9 +63,11 @@ i file.
 - **CCTeu IT0005652828**: cedola in corso (15/10/2026 - 15/04/2027) non ancora caricata.
 - **Prezzi di emissione** ai fini fiscali (scarto di emissione): disponibili nelle fonti MEF, da
   caricare quando esisterà il dataset `instrument_fiscal_attributes`.
-- **ETF**: nessuna quota in titoli di Stato caricata (`govt_bond_share` vuoto): va presa dai
-  prospetti del gestore, semestre per semestre. Per gli ETF azionari è di fatto zero, ma
-  finché non è verificata l'API chiede di indicarla. Non coperti: regime transitorio 2014,
+- **ETF**: quota in titoli di Stato caricata per 15 ETF iShares (14 obbligazionari e l'MSCI
+  World) dai "Report White List" semestrali di BlackRock: II semestre 2025, I e II semestre 2026
+  (una riga SCD2 per semestre; dal 1/1/2027 vuota finché non esce il file nuovo). Prima del
+  luglio 2025 e per gli altri ETF (Vanguard, SPDR...) l'API chiede di indicarla. Da aggiornare
+  ogni semestre (gennaio e luglio) da https://www.blackrock.com/it/consulenti/documentazione-fiscale. Non coperti: regime transitorio 2014,
   fondi non quotati, ETC/ETN (che sono redditi diversi, non OICR).
 - **Dividendi esteri** (`fiscal/dividend_withholding.csv`): sette Stati dal 1/1/2018. Ritenute
   interne lette su PwC Worldwide Tax Summaries (fonte secondaria, da sostituire con le fonti

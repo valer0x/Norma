@@ -28,6 +28,8 @@ psycopg = pytest.importorskip("psycopg")
 DSN = os.environ.get("NORMA_TEST_DSN")
 DATA = Path(__file__).resolve().parents[2] / "data"
 SWDA = "IE00B4L5Y983"  # iShares Core MSCI World, UCITS irlandese
+VWCE = "IE00BK5BQT80"  # Vanguard FTSE All-World: quota non registrata
+IEGA = "IE00B4WXJJ64"  # iShares Core € Govt Bond: quote per semestre
 SPY = "US78462F1030"  # SPDR S&P 500 ETF Trust, statunitense
 BTP = "IT0005671273"
 ON = "2026-06-15"
@@ -77,7 +79,7 @@ def test_ucits_etf_instrument(db: Any) -> None:
     assert body["instrument_class"] == "ETF"
     assert body["fund"]["fund_regime"] == "UCITS"
     assert body["fund"]["domicile"] == "IE"
-    assert body["fund"]["govt_bond_share"] is None
+    assert body["fund"]["govt_bond_share"] == D("0")  # Report White List BlackRock
     assert body["tax"]["regime"] == "STANDARD"
     assert body["tax"]["capital_income"]["rate"] == D("0.26")
     assert body["tax"]["capital_gain"] is None
@@ -159,13 +161,24 @@ def test_fund_income_matches_python(db: Any, amount: str, share: str, on: str) -
 
 
 def test_fund_income_by_isin_needs_govt_share(db: Any) -> None:
-    status, err = problem(db, "public.fund_income(1000, %s)", SWDA)
+    status, err = problem(db, "public.fund_income(1000, %s, as_of => %s::date)", VWCE, ON)
     assert (status, err["code"]) == (422, "govt-share-required")
-    body = call(db, "public.fund_income(1000, %s, 0, as_of => %s::date)", SWDA, ON)
+    body = call(db, "public.fund_income(1000, %s, 0, as_of => %s::date)", VWCE, ON)
     assert body["fund_regime"] == "UCITS"
     assert body["govt_bond_share_source"] == "indicata"
     assert (body["tax"], body["net"]) == (D("260.00"), D("740.00"))
     assert body["rate"]["legal_ref"].startswith("D.L. 66/2014")
+
+
+def test_fund_income_registered_govt_share_by_semester(db: Any) -> None:
+    # iShares Core € Govt Bond: media 97,49% nel I semestre 2026, 97,47% nel II (BlackRock)
+    h1 = call(db, "public.fund_income(1000, %s, as_of => '2026-03-15'::date)", IEGA)
+    h2 = call(db, "public.fund_income(1000, %s, as_of => '2026-09-15'::date)", IEGA)
+    assert (h1["govt_bond_share"], h1["govt_bond_share_source"]) == (D("0.9749"), "registrata")
+    assert (h2["govt_bond_share"], h2["tax"]) == (D("0.9747"), D("128.42"))
+    # oltre l'ultimo semestre pubblicato la quota va indicata
+    status, err = problem(db, "public.fund_income(1000, %s, as_of => '2027-02-01'::date)", IEGA)
+    assert (status, err["code"]) == (422, "govt-share-required")
 
 
 def test_fund_income_us_etf(db: Any) -> None:

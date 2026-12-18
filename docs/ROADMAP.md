@@ -128,13 +128,16 @@ Regola: i test di `tests/integration` svuotano le tabelle in una transazione ann
 
 Obiettivo: coprire gli errori più frequenti dei dichiaranti fai da te.
 
-- [x] Migrazione `supabase/migrations/20261218030000_funds_and_foreign_dividends.sql` (18/12/2026,
-  **da applicare su Supabase**, poi `sync_db.py` per caricare i nuovi dati): ETF in
+- [x] Migrazione `supabase/migrations/20261218030000_funds_and_foreign_dividends.sql` (applicata
+  su Supabase e dati caricati il 18/12/2026): ETF in
   `rpc/instrument`, `rpc/fund_income`, `rpc/foreign_dividend`, tabella `dividend_withholding`.
 - [x] Dati: tre ETF di esempio, regime del fondo, ritenute estere e convenzioni di sette Stati.
 - [x] Test: `tests/unit/test_funds_dividends.py`, `tests/integration/test_sql_funds_dividends.py`.
-- [ ] Quote in titoli di Stato dai prospetti dei gestori (almeno per gli ETF obbligazionari più
-  diffusi) e altri ETF.
+- [x] Quote in titoli di Stato di 14 ETF obbligazionari iShares (più l'MSCI World) dai Report
+  White List BlackRock, II sem. 2025 - II sem. 2026 (18/12/2026).
+- [x] Sito: landing con ETF e dividendi esteri; demo con calcolatori "ETF" e "Dividendo estero".
+- [ ] Aggiornare le quote ogni semestre (gennaio e luglio) e aggiungere Vanguard, Xtrackers,
+  Amundi (pubblicano documenti analoghi).
 - [ ] Altri Stati per i dividendi (Belgio, Danimarca, Irlanda, Canada, Giappone...) e ritenute
   interne dalle fonti ufficiali dei singoli Stati invece che da PwC.
 - [ ] Smoke test dei due nuovi endpoint, dopo l'applicazione della migrazione.

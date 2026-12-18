@@ -372,6 +372,36 @@
     Letta il 18-12-2026. Unit investment trust di diritto statunitense, avvio 22-1-1993: non
     UCITS e non istituito in uno Stato UE/SEE.
 
+- source_id: BLACKROCK_WL_2025S2
+  publisher: BLACKROCK
+  title: BlackRock / iShares - Report White List, II semestre 2025 (quota media in titoli di Stato italiani ed esteri)
+  legal_ref: D.M. 13 dicembre 2011, art. 1
+  url: https://www.blackrock.com/it/investitori-privati/literature/tax-information/blackrock-whitelist-irrp-s2-2025.xlsx
+  notes: >-
+    Scaricato il 18-12-2026 dalla pagina https://www.blackrock.com/it/consulenti/documentazione-fiscale.
+    Per ogni classe: percentuale nei due ultimi rendiconti, media e data di inizio applicazione
+    (1-7-2025); la media vale per i proventi percepiti fino al 31-12-2025. Nel file di questo semestre le percentuali sono espresse in punti (97,45 = 97,45%).
+
+- source_id: BLACKROCK_WL_2026S1
+  publisher: BLACKROCK
+  title: BlackRock / iShares - Report White List, I semestre 2026 (quota media in titoli di Stato italiani ed esteri)
+  legal_ref: D.M. 13 dicembre 2011, art. 1
+  url: https://www.blackrock.com/it/investitori-privati/literature/tax-information/blackrock-whitelist-irrp-s1-2026.xlsx
+  notes: >-
+    Scaricato il 18-12-2026 dalla pagina https://www.blackrock.com/it/consulenti/documentazione-fiscale.
+    Per ogni classe: percentuale nei due ultimi rendiconti, media e data di inizio applicazione
+    (1-1-2026); la media vale per i proventi percepiti fino al 30-6-2026.
+
+- source_id: BLACKROCK_WL_2026S2
+  publisher: BLACKROCK
+  title: BlackRock / iShares - Report White List, II semestre 2026 (quota media in titoli di Stato italiani ed esteri)
+  legal_ref: D.M. 13 dicembre 2011, art. 1
+  url: https://www.blackrock.com/it/consulenti/literature/tax-information/blackrock-whitelist-irrp-s2-2026.xlsx
+  notes: >-
+    Scaricato il 18-12-2026 dalla pagina https://www.blackrock.com/it/consulenti/documentazione-fiscale.
+    Per ogni classe: percentuale nei due ultimi rendiconti, media e data di inizio applicazione
+    (1-7-2026); la media vale per i proventi percepiti fino al 31-12-2026.
+
 # --- Dividendi esteri ---------------------------------------------------------
 - source_id: NORMATTIVA_DPR_600_1973_ART27
   publisher: NORMATTIVA
